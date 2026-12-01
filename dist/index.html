@@ -9,17 +9,17 @@
 <meta name="theme-color" content="#F4F0E8" id="meta-tc">
 <meta name="color-scheme" content="light dark">
 <script>
-// Tema antes de desenhar (evita piscar). São 4: Liquid Glass claro e escuro, Neon verde e Neon rosa.
-// Sem escolha salva (ou com um tema que não existe mais), fica o Liquid Glass claro ou escuro, conforme o aparelho.
+// Tema antes de desenhar (evita piscar). São 6: Apple claro e escuro, Liquid Glass claro e escuro, Neon verde e Neon rosa.
+// Sem escolha salva (ou com um tema que não existe mais), fica o Apple claro ou escuro, conforme o aparelho.
 (function(){
   var t=null;try{t=localStorage.getItem('g_tema')}catch(e){}
   t={light:'liquid',vidro:'liquid',dark:'liquid-escuro','vidro-escuro':'liquid-escuro'}[t]||t;
-  if(['liquid','liquid-escuro','neon','neon-rosa'].indexOf(t)<0)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'liquid-escuro':'liquid';
-  // no computador (1000 px ou mais) vale sempre o tema Desktop; a escolha salva continua valendo no celular
-  if(window.matchMedia&&matchMedia('(min-width: 1000px)').matches)t='liquid-desktop';
+  if(['apple','apple-escuro','liquid','liquid-escuro','neon','neon-rosa'].indexOf(t)<0)t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'apple-escuro':'apple';
+  // no computador (1000 px ou mais) o tema Apple tem a sua versão de Mac; os outros usam o tema Desktop
+  if(window.matchMedia&&matchMedia('(min-width: 1000px)').matches&&t.indexOf('apple')!==0)t='liquid-desktop';
   document.documentElement.setAttribute('data-theme',t);
-  document.getElementById('meta-tc').setAttribute('content',t.indexOf('neon')===0?'#05070B':t==='liquid-escuro'?'#1B1D21':t==='liquid-desktop'?'#121315':'#D5D5DE');
-  document.getElementById('meta-sb').setAttribute('content',t==='liquid'?'default':'black-translucent');
+  document.getElementById('meta-tc').setAttribute('content',t==='apple'?'#F2F2F7':t==='apple-escuro'?'#000000':t.indexOf('neon')===0?'#05070B':t==='liquid-escuro'?'#1B1D21':t==='liquid-desktop'?'#121315':'#D5D5DE');
+  document.getElementById('meta-sb').setAttribute('content',t==='liquid'||t==='apple'?'default':'black-translucent');
 })();
 </script>
 <meta name="format-detection" content="telephone=no">
@@ -1630,6 +1630,7 @@ html[data-theme^=neon] .pk-av.sm{width:30px;height:30px}
 
 /* ── FINANÇAS: de onde vem o saldo de abertura ── */
 .fin-abre{font-size:12.5px;color:var(--t2);text-align:center;margin:-4px 0 12px;line-height:1.45}
+:root[data-theme] .fin-ajuste{width:fit-content;margin:-6px auto 14px;padding:6px 12px;border-radius:999px;color:var(--c-fin)}
 
 /* ── PREVISÃO: o valor fica numa linha só; se não couber, a fonte diminui (caberTexto) ── */
 .prev-c b{white-space:nowrap;overflow-wrap:normal}
@@ -1909,16 +1910,6 @@ html[data-theme=liquid-desktop] kbd{display:inline-flex;align-items:center;justi
   html[data-theme=liquid-desktop] #page-dash .w,html[data-theme=liquid-desktop] #f-body{display:flex;flex-wrap:wrap;column-gap:20px;align-items:stretch}
   html[data-theme=liquid-desktop] #page-dash .w>*,html[data-theme=liquid-desktop] #f-body>*{flex:1 1 100%;min-width:0}
   html[data-theme=liquid-desktop] #page-dash .w>:is(.lemb,.bk-banner),html[data-theme=liquid-desktop] #f-body>.lemb{flex:1 1 300px;margin-bottom:20px}
-  /* Finanças: na coluna da direita, o que se lança todo dia vem primeiro (variáveis, fixos, receitas, limites);
-     na da esquerda, o calendário, a previsão e o vale antes dos números de consulta */
-  html[data-theme=liquid-desktop] #page-fin .cols>.col{display:flex;flex-direction:column}
-  html[data-theme=liquid-desktop] #page-fin .cols>.col:first-child>.card:nth-child(3){order:1}
-  html[data-theme=liquid-desktop] #page-fin .cols>.col:first-child>.card:nth-child(5){order:2}
-  html[data-theme=liquid-desktop] #page-fin .cols>.col:first-child>.card:nth-child(2){order:3}
-  html[data-theme=liquid-desktop] #page-fin .cols>.col:first-child>.card:nth-child(4){order:4}
-  html[data-theme=liquid-desktop] #page-fin .cols>.col:last-child>.card:nth-child(4){order:-3}
-  html[data-theme=liquid-desktop] #page-fin .cols>.col:last-child>.card:nth-child(3){order:-2}
-  html[data-theme=liquid-desktop] #page-fin .cols>.col:last-child>.card:nth-child(2){order:-1}
 }
 @media(min-width:1000px) and (max-width:1240px){
   html[data-theme=liquid-desktop] .topbar{padding:0 28px}
@@ -1941,25 +1932,13 @@ html[data-theme] .tx-cat{white-space:normal;overflow:visible;line-height:1.35}
 html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
 @media(max-width:999px){
   html[data-theme] #d-gasto{order:-1}
-  /* Finanças no celular: depois do calendário vem o que se mexe todo dia (gastos, contas e receitas);
-     os números para consulta (limites, previsão, valor da hora e gráfico) ficam no fim */
-  html[data-theme] #f-body{display:flex;flex-direction:column}
-  html[data-theme] #page-fin .cols>.col:first-child>.card:nth-child(1){order:1}
-  html[data-theme] #page-fin .cols>.col:last-child>.card:nth-child(4){order:2}
-  html[data-theme] #page-fin .cols>.col:last-child>.card:nth-child(3){order:3}
-  html[data-theme] #page-fin .cols>.col:last-child>.card:nth-child(2){order:4}
-  html[data-theme] #page-fin .cols>.col:first-child>.card:nth-child(5){order:5}
-  html[data-theme] #page-fin .cols>.col:last-child>.card:nth-child(1){order:6}
-  html[data-theme] #page-fin .cols>.col:first-child>.card:nth-child(3){order:7}
-  html[data-theme] #page-fin .cols>.col:first-child>.card:nth-child(2){order:8}
-  html[data-theme] #page-fin .cols>.col:first-child>.card:nth-child(4){order:9}
 }
 
 /* ════ Painel vivo: uma linguagem só para todas as áreas (os 4 temas e o Desktop) ════
    Referências reunidas no Inspo e no One Page Love: número grande com uma régua fina embaixo (relatórios de métricas),
    uma cor por área que se repete em todo lugar (Morgen), contraste calmo e borda que acende sob o mouse (Linear).
    Só transform e opacity se movem; quem pede menos movimento no sistema não vê nenhuma animação daqui. */
-:root{--mola:cubic-bezier(.22,1,.36,1);--mola-solta:cubic-bezier(.34,1.45,.64,1)}
+:root{--mola:cubic-bezier(.22,1,.36,1);--mola-solta:cubic-bezier(.16,1,.3,1)}
 
 /* 1. cada cartão fala a cor da área de onde vem o dado, em qualquer tela */
 :root[data-theme] .pg{--area:var(--acc)}
@@ -2028,10 +2007,9 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
 :root[data-theme] .pg .card .sh-title>.ic{box-sizing:content-box;width:16px;height:16px;padding:6px;border-radius:10px;opacity:1;background:color-mix(in srgb,var(--area) 15%,transparent)}
 :root[data-theme] .pg .card .sh-title{gap:10px}
 
-/* avisos e lembrete de backup: um bloco calmo com a faixa da cor na borda, no lugar do fundo amarelo inteiro */
-:root[data-theme] .lemb,:root[data-theme] .bk-banner{--aviso:var(--y);position:relative;overflow:hidden;background:var(--s1);border:1px solid var(--br2);box-shadow:var(--sh);padding-left:18px}
+/* avisos e lembrete de backup: um bloco calmo; o ícone na cor do aviso diz o tipo, sem fundo amarelo inteiro */
+:root[data-theme] .lemb,:root[data-theme] .bk-banner{--aviso:var(--y);position:relative;overflow:hidden;background:var(--s1);border:1px solid var(--br2);box-shadow:var(--sh)}
 :root[data-theme] .lemb.bad{--aviso:var(--r)}
-:root[data-theme] .lemb::before,:root[data-theme] .bk-banner::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--aviso)}
 :root[data-theme] .lemb>.ic,:root[data-theme] .bk-banner>.ic{box-sizing:content-box;width:20px;height:20px;padding:9px;border-radius:12px;color:var(--aviso);background:color-mix(in srgb,var(--aviso) 15%,transparent)}
 /* "Atrasada", "Hoje", "Perto": etiquetas em pílula, cada uma na sua cor */
 :root[data-theme] .lemb-i em{display:inline-block;padding:1px 8px;margin-right:4px;border-radius:999px;font-size:11.5px;letter-spacing:.01em;background:color-mix(in srgb,currentColor 15%,transparent)}
@@ -2057,6 +2035,104 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
 
 /* Desktop: um leve brilho da área no alto da tela, que muda junto com a tela aberta */
 :root[data-theme=liquid-desktop] body::before{background:radial-gradient(48% 34% at 24% 0%,color-mix(in srgb,var(--acc) 11%,transparent),transparent 72%),radial-gradient(55% 40% at 22% 0%,#26282D,transparent 70%),linear-gradient(170deg,#17181B,#0F1012 75%)}
+
+/* ════ Estrutura enxuta: abas dentro das telas, Contas numa lista só, títulos sem legenda ════
+   Vem da crítica (impeccable critique, 21/40): Finanças tinha 9 blocos numa rolagem só. Agora cada aba mostra
+   poucos blocos; quem decide é o data-aba da tela (setAba). */
+
+/* barra de abas: logo abaixo do título, presa no topo ao rolar no celular */
+:root[data-theme] .abas{margin:2px 0 16px}
+:root[data-theme] .abas .seg-i{min-height:40px;font:inherit;font-size:13.5px;font-weight:600;white-space:nowrap;border:0;background:transparent;color:var(--t2);-webkit-appearance:none;appearance:none;cursor:pointer;transition:background .2s,color .2s}
+:root[data-theme] .abas .seg-i:hover{color:var(--t1)}
+:root[data-theme] .abas .seg-i:focus-visible{outline:2px solid var(--area,var(--acc));outline-offset:2px}
+:root[data-theme] .pg[data-aba=resumo] [data-aba-b=resumo],:root[data-theme] .pg[data-aba=contas] [data-aba-b=contas],
+:root[data-theme] .pg[data-aba=entradas] [data-aba-b=entradas],:root[data-theme] .pg[data-aba=vale] [data-aba-b=vale],
+:root[data-theme] .pg[data-aba=analise] [data-aba-b=analise],:root[data-theme] .pg[data-aba=registrar] [data-aba-b=registrar],
+:root[data-theme] .pg[data-aba=evolucao] [data-aba-b=evolucao],:root[data-theme] .pg[data-aba=historico] [data-aba-b=historico],
+:root[data-theme] .pg[data-aba=progresso] [data-aba-b=progresso],:root[data-theme] .pg[data-aba=conta] [data-aba-b=conta],
+:root[data-theme] .pg[data-aba=ajustes] [data-aba-b=ajustes]{background:var(--s1);color:var(--t1);box-shadow:0 1px 2px rgba(0,0,0,.12),0 0 0 1px var(--br2)}
+:root[data-theme^=neon] .pg[data-aba] .seg-i[aria-selected=true]{background:linear-gradient(180deg,rgba(var(--n1),.2),rgba(var(--n1),.08));box-shadow:inset 0 0 0 1px rgba(var(--n2),.25)}
+:root[data-theme=liquid-desktop] .pg[data-aba] .seg-i[aria-selected=true]{background:var(--sel);color:#141518;box-shadow:none}
+@media(max-width:999px){
+  :root[data-theme] .abas{position:sticky;top:calc(env(safe-area-inset-top) + 8px);z-index:20;background:color-mix(in srgb,var(--s2) 70%,var(--bg));backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%)}
+  :root[data-theme] .abas .seg-i{font-size:13px;padding:9px 4px}
+}
+@media(min-width:1000px){:root[data-theme] .abas{max-width:620px}}
+
+/* o que cada aba mostra (as telas com abas usam uma grade só; cada bloco escolhe a sua aba) */
+:root[data-theme] .pg[data-aba] .cols>.col{display:contents}
+:root[data-theme] .pg[data-aba] .cols{display:flex;flex-direction:column}
+@media(min-width:1000px){
+  :root[data-theme] .pg[data-aba] .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;align-items:start}
+  :root[data-theme] .pg[data-aba] .cols>.col>.card{margin-bottom:20px}
+  /* abas de um bloco só usam a largura toda, alinhadas com o resumo de cima */
+  :root[data-theme] #page-fin:is([data-aba=resumo],[data-aba=entradas],[data-aba=vale]) .cols,
+  :root[data-theme] :is(#page-saude[data-aba=historico],#page-perfil[data-aba=ajustes]) .cols{grid-template-columns:minmax(0,1fr)}
+}
+/* Finanças */
+:root[data-theme] #page-fin[data-aba] .cols>.col>.card{display:none}
+:root[data-theme] #page-fin[data-aba=resumo] #f-cat-card,
+:root[data-theme] #page-fin[data-aba=contas] :is(#f-contas-card,#f-cal-card),
+:root[data-theme] #page-fin[data-aba=entradas] .card:has(#f-rec-t),
+:root[data-theme] #page-fin[data-aba=vale] #f-va-card,
+:root[data-theme] #page-fin[data-aba=analise] :is(.card:has(#f-evo-t),#f-hora-card){display:block}
+:root[data-theme] #page-fin[data-aba] #f-contas-card,:root[data-theme] #page-fin[data-aba] .card:has(#f-evo-t){order:-1}
+:root[data-theme] #page-fin[data-aba]:not([data-aba=resumo]) :is(.fin-summary,#f-abre,.fin-ajuste,#f-body>.lemb){display:none!important}
+/* Saúde: registrar (números e formulários), evolução (gráficos), histórico */
+:root[data-theme] #page-saude[data-aba]:not([data-aba=registrar]) .stat2{display:none}
+:root[data-theme] #page-saude[data-aba] .cols>.col>.card{display:none}
+:root[data-theme] #page-saude[data-aba=registrar] :is(.card:has(#s-reg-t),.card:has(#s-slp-t)),
+:root[data-theme] #page-saude[data-aba=evolucao] :is(.card:has(#s-sono-t),#s-meta-card,.card:has(#s-wch-t),.card:has(#s-kch-t)),
+:root[data-theme] #page-saude[data-aba=historico] .card:has(#perf-hist){display:block}
+/* Perfil: progresso (nível, metas, medalhas), conta (perfil, meta, backup), ajustes */
+:root[data-theme] #page-perfil[data-aba] .cols>.col>.card{display:none}
+:root[data-theme] #page-perfil[data-aba=progresso] :is(.card:has(#g-av),.card:has(#p-goals-t),.card:has(#p-med-t)),
+:root[data-theme] #page-perfil[data-aba=conta] :is(.card:has(#p-acc-t),.card:has(#p-meta-t),.card:has(#p-bk-t)),
+:root[data-theme] #page-perfil[data-aba=ajustes] .card:has(#p-cfg-t){display:block}
+
+/* "Seu mês" (no lugar do Radar): uma barra curta por área, com o número ao lado */
+:root[data-theme] .mes-barras{display:flex;flex-direction:column;gap:12px;margin:6px 0 4px}
+:root[data-theme] .mes-b{display:grid;grid-template-columns:76px minmax(0,1fr) 34px;align-items:center;gap:12px;font-size:13.5px}
+:root[data-theme] .mes-b span{color:var(--t2);font-weight:600}
+:root[data-theme] .mes-b i{height:8px;border-radius:99px;background:var(--s2);overflow:hidden}
+:root[data-theme] .mes-b b{display:block;height:100%;border-radius:inherit;transform-origin:left;transition:width .6s var(--mola)}
+:root[data-theme] .mes-b em{font-style:normal;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;color:var(--t1)}
+@media(prefers-reduced-motion:no-preference){:root[data-theme] .pg.on .mes-b b{animation:vivoBarra 1s var(--mola) .3s backwards}}
+
+/* Contas: grupos que abrem e fecham; atrasadas em vermelho; valores alinhados, sem botão de apagar na linha */
+:root[data-theme] .ct-grupo{margin:2px 0}
+:root[data-theme] .ct-grupo+.ct-grupo{margin-top:6px;border-top:1px solid var(--br2);padding-top:4px}
+:root[data-theme] .ct-sum{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 2px;cursor:pointer;font-size:13px;font-weight:700;color:var(--t2);border-radius:10px;-webkit-user-select:none;user-select:none}
+:root[data-theme] .ct-sum::-webkit-details-marker{display:none}
+:root[data-theme] .ct-sum::after{content:'';width:7px;height:7px;margin-left:2px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:rotate(-45deg);transition:transform .25s var(--mola)}
+:root[data-theme] .ct-grupo[open]>.ct-sum::after{transform:rotate(45deg)}
+:root[data-theme] .ct-sum b{margin-left:auto;font-weight:700;color:var(--t1);font-variant-numeric:tabular-nums}
+:root[data-theme] .ct-late>.ct-sum,:root[data-theme] .ct-late>.ct-sum b{color:var(--r)}
+:root[data-theme] #f-contas-list .tx-val{color:var(--t1)}
+:root[data-theme] #f-contas-list .tx-row.late .tx-val{color:var(--r)}
+:root[data-theme] #f-contas-list .tx-row.paid .tx-val{color:var(--t3)}
+:root[data-theme] #f-contas-fixo{justify-content:flex-start;padding:12px 2px 4px;color:var(--c-fin)}
+
+/* títulos falam sozinhos: sem a legenda pequena em cima (no Início a data vai para baixo da saudação) */
+:root[data-theme] .pg .ph>.ey{display:none}
+:root[data-theme] #page-dash .dhead>div:first-child{display:flex;flex-direction:column-reverse}
+:root[data-theme] #page-dash #d-date{margin:6px 0 0!important;text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;color:var(--t2)}
+:root[data-theme] #page-dash #d-date .ic{display:none}
+
+/* legibilidade: rótulos do menu de baixo e textos de apoio com tamanho mínimo; texto de exemplo com contraste */
+:root[data-theme] .bni{font-size:11px!important}
+:root[data-theme] .radar-pill span{font-size:11px}
+:root[data-theme=liquid-desktop] #tb-inp::placeholder{color:#9EA1A9}
+
+/* Início no celular: o que fazer hoje vem antes dos avisos */
+@media(max-width:999px){
+  :root[data-theme] #page-dash .w{display:flex;flex-direction:column}
+  :root[data-theme] #page-dash .w>.dhead{order:-6}
+  :root[data-theme] #page-dash .w>.kpi-grid{order:-5}
+  :root[data-theme] #page-dash #d-today-card{order:-4}
+  :root[data-theme] #page-dash #d-gasto{order:-3}
+  :root[data-theme] #page-dash .w>:is(#d-backup,#d-lembretes,#d-falta,#d-orc-alerta){order:-2}
+}
 
 @keyframes vivoEntra{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes vivoNum{from{opacity:0;transform:translateY(.3em)}to{opacity:1;transform:none}}
@@ -2091,8 +2167,221 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
   :root[data-theme] .sni.on{animation:vivoPilula .35s var(--mola)}
   :root[data-theme] .sni.on .ic,:root[data-theme] .bni.on .ic{animation:vivoIcone .45s var(--mola-solta)}
 }
+
+/* ════ Tema Apple (claro e escuro) ════
+   Direção: o padrão dos apps da própria Apple (Saúde, Lembretes, Carteira, Ajustes), escolhido pelo dono
+   ("nível Apple: botões em lugares bem pensados, estrutura bem pensada"). Fundo agrupado, cartões sem sombra,
+   fonte do sistema, números em SF Pro Rounded como no Saúde e no Fitness, uma cor por área no rótulo de cada
+   cartão, botões de texto no canto do cartão, controles segmentados e a barra de abas do iOS.
+   No computador vira um app de Mac: barra lateral clara, item escolhido preenchido na cor da área. */
+:root[data-theme=apple]{
+  color-scheme:light;
+  --bg:#F2F2F7;--s1:#FFFFFF;--s2:#E9E9EE;--s3:#D1D1D6;--field:#FFFFFF;--fill:rgba(118,118,128,.12);
+  --t1:#000000;--t2:#6C6C70;--t3:#8A8A8E;
+  --br:rgba(60,60,67,.2);--br2:rgba(60,60,67,.12);
+  --c-hab:#248A3D;--c-task:#0066CC;--c-fin:#C93400;--c-saude:#D30F45;--c-perfil:#5856D6;
+  --f-hab:#34C759;--f-task:#007AFF;--f-fin:#FF9500;--f-saude:#FF2D55;--f-perfil:#5856D6;
+  --g:#248A3D;--g2:#248A3D;--b:#0066CC;--p:#5856D6;--y:#B25000;--r:#D70015;--c:#0071A4;--o:#C93400;
+  --k-alimentacao:#D70015;--k-transporte:#0066CC;--k-lazer:#5856D6;--k-saude:#0071A4;--k-estudos:#B25000;--k-casa:#C93400;--k-outros:#6C6C70;
+  --red:#FF3B30;--on-acc:#FFFFFF;
+  --sh:none;--sh-lg:0 -12px 48px rgba(0,0,0,.16);--sh-float:0 10px 30px -8px rgba(0,0,0,.18);
+  --scrim:rgba(0,0,0,.28);--hm0:#E5E5EA;--sheet:#F2F2F7;--bar:rgba(249,249,249,.88);
+  --gr-saldo:#007AFF;--gr-peso:#FF2D55;--gr-km:#FF9500;
+  --rad:16px;--rad-s:10px;
+}
+:root[data-theme=apple-escuro]{
+  color-scheme:dark;
+  --bg:#000000;--s1:#1C1C1E;--s2:#2C2C2E;--s3:#3A3A3C;--field:#1C1C1E;--fill:rgba(118,118,128,.24);
+  --t1:#FFFFFF;--t2:#98989F;--t3:#8D8D93;
+  --br:rgba(84,84,88,.65);--br2:rgba(84,84,88,.4);
+  --c-hab:#30D158;--c-task:#0A84FF;--c-fin:#FF9F0A;--c-saude:#FF375F;--c-perfil:#7D7AFF;
+  --f-hab:#30D158;--f-task:#0A84FF;--f-fin:#FF9F0A;--f-saude:#FF375F;--f-perfil:#7D7AFF;
+  --g:#30D158;--g2:#30D158;--b:#0A84FF;--p:#BF5AF2;--y:#FFD60A;--r:#FF453A;--c:#64D2FF;--o:#FF9F0A;
+  --k-alimentacao:#FF453A;--k-transporte:#0A84FF;--k-lazer:#BF5AF2;--k-saude:#64D2FF;--k-estudos:#FFD60A;--k-casa:#FF9F0A;--k-outros:#98989F;
+  --red:#FF453A;--on-acc:#000000;
+  --sh:none;--sh-lg:0 -12px 48px rgba(0,0,0,.6);--sh-float:0 10px 30px -8px rgba(0,0,0,.7);
+  --scrim:rgba(0,0,0,.55);--hm0:#2C2C2E;--sheet:#1C1C1E;--bar:rgba(22,22,24,.86);
+  --gr-saldo:#0A84FF;--gr-peso:#FF375F;--gr-km:#FF9F0A;
+  --rad:16px;--rad-s:10px;
+}
+:root[data-theme^=apple]{
+  --ff:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
+  --fd:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
+  --fr:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+/* cor cheia da área (anéis, caixinhas, barras) ao lado da cor de texto */
+:root[data-theme^=apple] .pg,:root[data-theme^=apple] #page-dash,:root[data-theme^=apple] #page-habits{--area-fill:var(--f-hab)}
+:root[data-theme^=apple] #page-tasks{--area-fill:var(--f-task)}
+:root[data-theme^=apple] #page-fin{--area-fill:var(--f-fin)}
+:root[data-theme^=apple] #page-saude{--area-fill:var(--f-saude)}
+:root[data-theme^=apple] #page-perfil{--area-fill:var(--f-perfil)}
+:root[data-theme^=apple] .overlay{--area-fill:var(--acc);--area:var(--acc)}
+
+/* fundo agrupado e texto do sistema, sem o tom da área no topo */
+:root[data-theme^=apple] body{background:var(--bg);font-family:var(--ff);font-size:17px;letter-spacing:-.011em}
+:root[data-theme^=apple] body::before{display:none}
+:root[data-theme^=apple] ::selection{background:color-mix(in srgb,var(--f-task) 30%,transparent)}
+
+/* títulos: o "Large Title" do iOS */
+:root[data-theme^=apple] .ph h1,:root[data-theme^=apple] .greet{font-family:var(--fd);font-size:34px;font-weight:700;line-height:1.12;letter-spacing:-.024em;font-variation-settings:normal}
+:root[data-theme^=apple] .ph{margin-bottom:14px}
+:root[data-theme^=apple] .ph h1{font-size:34px}
+
+/* cartões: brancos sobre o cinza agrupado, cantos macios, sem borda e sem sombra */
+:root[data-theme^=apple] .card,:root[data-theme^=apple] .stat-card,:root[data-theme^=apple] .fin-summary,:root[data-theme^=apple] .lemb,:root[data-theme^=apple] .bk-banner,:root[data-theme^=apple] .banner,:root[data-theme^=apple] .tadd{border:0;box-shadow:none;border-radius:var(--rad)}
+:root[data-theme^=apple] .card{padding:16px}
+/* o rótulo do cartão vem colorido, como no app Saúde; a ação fica como botão de texto no canto */
+:root[data-theme^=apple] .pg .card .sh{margin-bottom:10px}
+:root[data-theme^=apple] .pg .card .sh-title{font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--area)}
+:root[data-theme^=apple] .pg .card .sh-title>.ic{background:none;padding:0;width:18px;height:18px;stroke-width:2.1}
+:root[data-theme^=apple] .pg .sh-action{background:none;padding:6px 0 6px 12px;border-radius:0;font-size:15px;font-weight:500;color:var(--area)}
+:root[data-theme^=apple] .pg .sh-action:active{background:none;opacity:.5}
+:root[data-theme^=apple] .sh-count{font-size:15px;color:var(--t2);font-weight:400}
+/* sem a luz na borda nem o cartão que sobe: no padrão Apple o cartão só escurece de leve ao tocar */
+:root[data-theme^=apple] .pg .card::after,:root[data-theme^=apple] .pg .stat-card::after,:root[data-theme^=apple] .pg .fin-summary::after{display:none}
+:root[data-theme^=apple] .pg .card[role=button]:hover{transform:none;box-shadow:none}
+:root[data-theme^=apple] .pg .card[role=button]:active{transform:none;filter:brightness(.96)}
+
+/* números em SF Pro Rounded, pretos, com o rótulo colorido em cima (Saúde, Fitness, Carteira) */
+:root[data-theme^=apple] :is(.kpi-val,.fin-col-val,.stat-card-val,.rlbl,.hora-val b,.radar-pill b,.mes-b em,.ct-sum b){font-family:var(--fr);letter-spacing:-.02em}
+:root[data-theme^=apple] .kpi-val{font-size:30px!important;font-weight:700}
+:root[data-theme^=apple] #d-streak,:root[data-theme^=apple] #d-month-pct,:root[data-theme^=apple] #d-peso,:root[data-theme^=apple] #s-peso{color:var(--t1)!important}
+:root[data-theme^=apple] .pg .kpi-grid .ey,:root[data-theme^=apple] .pg .stat-card .ey{text-transform:none;letter-spacing:-.01em;font-size:14px;font-weight:600;color:var(--area);margin-bottom:8px}
+:root[data-theme^=apple] .kpi-grid .kpi-lbl::after,:root[data-theme^=apple] .pg .stat-card-sub::after{display:none}
+:root[data-theme^=apple] .kpi-lbl,:root[data-theme^=apple] .stat-card-sub{font-size:14px;color:var(--t2)}
+:root[data-theme^=apple] .kpi-grid{gap:12px}
+:root[data-theme^=apple] .fin-col-lbl{font-size:13px;font-weight:500;color:var(--t2)}
+:root[data-theme^=apple] .fin-col-val{font-size:22px;font-weight:700}
+
+/* anel do dia como o anel do Fitness: grosso, com a trilha na mesma cor clara */
+:root[data-theme^=apple] .rfg{stroke:var(--area-fill);stroke-width:7}
+:root[data-theme^=apple] .rbg{stroke:color-mix(in srgb,var(--area-fill) 20%,transparent);stroke-width:7}
+:root[data-theme^=apple] .rlbl{font-weight:700}
+:root[data-theme^=apple] .pb{background:var(--fill);height:6px}
+:root[data-theme^=apple] .pg .pbf{background:var(--area-fill)}
+
+/* listas: linhas com divisória fina recuada, caixinha redonda como no Lembretes */
+:root[data-theme^=apple] .hck{width:24px;height:24px;min-width:24px;border-radius:50%;border:2px solid var(--s3);background:transparent}
+:root[data-theme^=apple] .hck.on{background:var(--area-fill);border-color:var(--area-fill)}
+:root[data-theme^=apple] .hck.on::after{border-color:#fff}
+:root[data-theme^=apple] .hn,:root[data-theme^=apple] .tx-name,:root[data-theme^=apple] .tk-n{font-size:17px;font-weight:400;letter-spacing:-.016em}
+:root[data-theme^=apple] .hdays,:root[data-theme^=apple] .tx-cat{font-size:13px;color:var(--t2)}
+:root[data-theme^=apple] .tx-val{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
+:root[data-theme^=apple] .tx-ico{width:30px;height:30px;border-radius:8px;box-shadow:none;background:var(--ico,currentColor);background:color-mix(in srgb,currentColor 16%,transparent)}
+:root[data-theme^=apple] .tx-ico .ic{width:16px;height:16px}
+:root[data-theme^=apple] .tk{border:0;border-radius:0;background:transparent;margin:0;box-shadow:none;border-top:.5px solid var(--br)}
+:root[data-theme^=apple] .tk:first-child{border-top:0}
+:root[data-theme^=apple] .tk.done{background:transparent}
+:root[data-theme^=apple] .tk-row{padding:11px 4px}
+:root[data-theme^=apple] .tk-sec,:root[data-theme^=apple] .ct-sum{font-size:13px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.01em}
+:root[data-theme^=apple] .tk-sec .ic{color:var(--t2)}
+:root[data-theme^=apple] .pg .card .empty{border:0;background:none;color:var(--t2);font-size:15px}
+
+/* botões: cápsulas; o principal na cor da área; o secundário cinza; o de apagar em vermelho claro */
+:root[data-theme^=apple] .btn{border-radius:999px;font-size:17px;font-weight:600;letter-spacing:-.014em;padding:13px 20px;box-shadow:none;border:0;min-height:50px}
+:root[data-theme^=apple] .btn.bs{font-size:15px;padding:8px 14px;min-height:36px}
+:root[data-theme^=apple] .bp{background:var(--acc);color:var(--on-acc)}
+:root[data-theme^=apple] .bg{background:var(--fill);color:var(--t1);border:0}
+:root[data-theme^=apple] .br-btn{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);border:0}
+:root[data-theme^=apple] .btn:active{transform:none;opacity:.6}
+:root[data-theme^=apple] .link-btn{color:var(--area,var(--acc));font-size:15px;font-weight:500}
+:root[data-theme^=apple] .ibtn{border-radius:50%;background:var(--fill);border:0;color:var(--t1)}
+
+/* campos: retângulos brancos sobre o fundo agrupado da janela, rótulo pequeno em cima */
+:root[data-theme^=apple] input[type=text],:root[data-theme^=apple] input[type=email],:root[data-theme^=apple] input[type=password],:root[data-theme^=apple] input[type=number],:root[data-theme^=apple] input[type=date],:root[data-theme^=apple] input[type=time],:root[data-theme^=apple] select,:root[data-theme^=apple] textarea{background-color:var(--field);border:0;border-radius:12px;font-size:17px;min-height:46px;box-shadow:none;color:var(--t1)}
+:root[data-theme^=apple] input:focus,:root[data-theme^=apple] select:focus,:root[data-theme^=apple] textarea:focus{box-shadow:0 0 0 2px var(--acc);border:0}
+:root[data-theme^=apple] .flbl{font-size:13px;font-weight:400;color:var(--t2);text-transform:uppercase;letter-spacing:.01em;margin:0 0 6px 6px}
+:root[data-theme^=apple] .card input[type=text],:root[data-theme^=apple] .card input[type=number],:root[data-theme^=apple] .tadd input{background-color:var(--fill)}
+
+/* controle segmentado (abas das telas e Mês/Por hábito, Total/Variável/Fixo) */
+:root[data-theme^=apple] .seg{background:var(--fill);border:0;border-radius:10px;padding:2px;gap:0}
+:root[data-theme^=apple] .seg-i{border-radius:8px;font-size:13px;font-weight:600;color:var(--t1);padding:7px 6px;box-shadow:none}
+:root[data-theme^=apple] .seg-i.on,:root[data-theme^=apple] .pg[data-aba] .seg-i[aria-selected=true]{background:var(--s1);color:var(--t1);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}
+:root[data-theme=apple-escuro] .seg-i.on,:root[data-theme=apple-escuro] .pg[data-aba] .seg-i[aria-selected=true]{background:#636366;box-shadow:none}
+:root[data-theme^=apple] .seg-i.on .ic{color:var(--t1)}
+:root[data-theme^=apple] .abas .seg-i{min-height:32px;font-size:13px;color:var(--t1)}
+@media(max-width:999px){:root[data-theme^=apple] .abas{background:color-mix(in srgb,var(--bg) 82%,transparent)}}
+
+/* barra de abas do iOS: translúcida, ícone e nome na cor da área quando escolhido, sem bolha atrás */
+:root[data-theme^=apple] .bnav{background:var(--bar);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border-top:.5px solid var(--br);padding-top:7px}
+:root[data-theme^=apple] .bni{color:var(--t3);font-weight:500;gap:2px}
+:root[data-theme^=apple] .bni .ic{padding:2px 0!important;background:none!important;width:26px;height:26px}
+:root[data-theme^=apple] .bni.on,:root[data-theme^=apple] .bni.on .ic{color:var(--acc)!important}
+:root[data-theme^=apple] .bni.on .ic{animation:none}
+
+/* janelas: folha do iOS com alça, título centralizado e fundo agrupado */
+:root[data-theme^=apple] .overlay{background:var(--scrim);backdrop-filter:none;-webkit-backdrop-filter:none}
+:root[data-theme^=apple] .sheet{background:var(--sheet);border-radius:22px 22px 0 0;box-shadow:var(--sh-lg)}
+:root[data-theme^=apple] .drag{width:36px;height:5px;background:var(--s3);margin-bottom:14px}
+:root[data-theme^=apple] .sheet-t{font-family:var(--fd);font-size:20px;font-weight:700;text-align:center;letter-spacing:-.02em;margin-bottom:18px}
+:root[data-theme^=apple] .sheet .warn{border-radius:12px}
+
+/* avisos e lembrete de backup: cartão comum, ícone redondo na cor do aviso */
+:root[data-theme^=apple] .lemb>.ic,:root[data-theme^=apple] .bk-banner>.ic{border-radius:50%}
+:root[data-theme^=apple] .lemb-i em{font-size:12px}
+
+/* calendários: o dia de hoje no círculo vermelho do app Calendário */
+:root[data-theme^=apple] .dcell{background:transparent;border-radius:50%;font-weight:500}
+:root[data-theme^=apple] .dcell.fut{border:0;color:var(--t3)}
+:root[data-theme^=apple] .pg .dcell.now{background:var(--red);color:#fff;box-shadow:none;font-weight:700}
+:root[data-theme^=apple] .dcell.full{background:var(--area-fill);color:#fff}
+:root[data-theme^=apple] .dcell .dfill{background:color-mix(in srgb,var(--area-fill) 28%,transparent)}
+:root[data-theme^=apple] .pg .dcell:not(.pad):hover{transform:none;background:var(--fill)}
+:root[data-theme^=apple] .pg .dcell.now:hover{background:var(--red)}
+
+/* aviso rápido: a pílula escura do sistema */
+:root[data-theme^=apple] .toast{background:color-mix(in srgb,var(--s1) 70%,#000 30%);color:#fff;font-weight:600;font-size:15px;box-shadow:var(--sh-float)}
+:root[data-theme=apple] .toast{background:rgba(30,30,32,.92)}
+
+/* menos movimento: as entradas ficam mais curtas e sem degraus longos */
+@media(prefers-reduced-motion:no-preference){
+  :root[data-theme^=apple] .pg.on .card,:root[data-theme^=apple] .pg.on .kpi-grid>.card,:root[data-theme^=apple] .pg.on .stat-card{animation-duration:.4s}
+}
+
+/* ── No computador: um app de Mac ── */
+@media(min-width:1000px){
+  :root[data-theme=apple]{--side:rgba(236,236,240,.86)}
+  :root[data-theme=apple-escuro]{--side:rgba(30,30,32,.9)}
+  :root[data-theme^=apple] .side{width:240px;padding:44px 12px 14px;background:var(--side);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);border-right:.5px solid var(--br)}
+  :root[data-theme^=apple] .pg{margin-left:240px;padding:44px 0 60px}
+  :root[data-theme^=apple] .w{max-width:1120px;padding:0 40px}
+  :root[data-theme^=apple] .side-brand{padding:0 10px 18px}
+  :root[data-theme^=apple] .side-brand b{font-family:var(--fd);font-size:20px;font-weight:700;letter-spacing:-.02em}
+  :root[data-theme^=apple] .side-logo{width:34px;height:34px;border-radius:9px;background:var(--f-hab);color:#fff}
+  :root[data-theme^=apple] .sn-grp{display:block;padding:14px 10px 4px;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--t3)}
+  :root[data-theme^=apple] .sni{padding:6px 10px;gap:9px;border-radius:7px;font-size:14px;font-weight:500;color:var(--t1)}
+  :root[data-theme^=apple] .sni .ic{width:18px;height:18px;color:var(--acc)}
+  :root[data-theme^=apple] .sni:hover{background:var(--fill)}
+  :root[data-theme^=apple] .sni.on,:root[data-theme^=apple] .sni.on:hover{background:var(--acc);color:var(--on-acc);animation:none}
+  :root[data-theme^=apple] .sni.on .ic{color:var(--on-acc);animation:none}
+  :root[data-theme^=apple] [data-nav=dash]{--acc:var(--c-task)}
+  :root[data-theme^=apple] .side-foot{border:0;border-radius:12px;background:var(--fill);color:var(--t2)}
+  :root[data-theme^=apple] .ph h1,:root[data-theme^=apple] .greet{font-size:30px}
+  :root[data-theme^=apple] .card,:root[data-theme^=apple] .stat-card{border-radius:14px}
+  :root[data-theme^=apple] .pg[data-aba] .cols>.col>.card{margin-bottom:16px}
+  :root[data-theme^=apple] .cols{gap:16px}
+  :root[data-theme^=apple] .overlay{align-items:center}
+  :root[data-theme^=apple] .sheet{border-radius:16px;max-width:520px}
+  :root[data-theme^=apple] .sheet .drag{display:none}
+  :root[data-theme^=apple] .abas{max-width:520px}
+}
+@media(prefers-reduced-transparency:reduce){
+  :root[data-theme=apple]{--bar:#F9F9F9;--side:#ECECF0}
+  :root[data-theme=apple-escuro]{--bar:#161618;--side:#1E1E20}
+}
+@media(prefers-contrast:more){
+  :root[data-theme=apple]{--t2:#3C3C43;--br:rgba(60,60,67,.45)}
+  :root[data-theme=apple-escuro]{--t2:#EBEBF5;--br:rgba(235,235,245,.4)}
+}
+/* no celular, o cadeado de Finanças fica só com o ícone ao lado do título (o nome segue para o leitor de tela) */
+@media(max-width:999px){
+  :root[data-theme^=apple] #f-lock-btn{width:36px;min-width:36px;padding:0;justify-content:center}
+  :root[data-theme^=apple] #f-lock-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+/* prévia no seletor de tema */
+.tp-prev.apple i,.tp-prev.apple-escuro i{border-radius:4px}
 </style>
-  <script type="module" crossorigin src="./assets/index-enXwW1kS.js"></script>
+  <script type="module" crossorigin src="./assets/index-BJrj0nQ2.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-CjlNt6MZ.css">
 </head>
 <body>
@@ -2331,9 +2620,8 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
 
     <div class="col">
       <div class="card" id="d-radar-card">
-        <div class="sh"><span class="sh-title" id="d-radar-t">Radar geral</span><span class="sh-action" id="d-radar-overall">0 OVR</span></div>
-        <div class="radar-cw"><canvas id="radarChart"></canvas></div>
-        <div class="radar-meta" id="d-radar-meta"></div>
+        <div class="sh"><span class="sh-title" id="d-radar-t">Seu mês</span></div>
+        <div class="mes-barras" id="d-radar-meta"></div>
         <button class="link-btn" id="d-radar-toggle" onclick="toggleRules()">Como é calculado</button>
         <div class="radar-rules" id="d-radar-rules" style="display:none"></div>
       </div>
@@ -2489,7 +2777,7 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
       </div>
 
       <div class="tadd">
-        <input type="text" id="t-inp" placeholder="Nova tarefa, ex: Materiais Confra" maxlength="60" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();addTask()}">
+        <input type="text" id="t-inp" placeholder="Nova tarefa" maxlength="60" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();addTask()}">
         <button class="btn bp" id="t-add-btn" onclick="addTask()" aria-label="Adicionar tarefa"></button>
       </div>
 
@@ -2517,7 +2805,7 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
 </div></div>
 
 <!-- ═══════════════════ FINANCAS ═══════════════════ -->
-<div class="pg" id="page-fin"><div id="financas-react">
+<div class="pg" id="page-fin" data-aba="resumo"><div id="financas-react">
 <div class="w">
 
   <div class="ph">
@@ -2543,6 +2831,7 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
   </div>
 
   <div id="f-body">
+  <div class="seg abas" role="tablist" aria-label="Partes de Finanças"><button type="button" class="seg-i" role="tab" data-aba-b="resumo" onclick="setAba('fin','resumo')">Resumo</button><button type="button" class="seg-i" role="tab" data-aba-b="contas" onclick="setAba('fin','contas')">Contas</button><button type="button" class="seg-i" role="tab" data-aba-b="entradas" onclick="setAba('fin','entradas')">Entradas</button><button type="button" class="seg-i" role="tab" data-aba-b="vale" onclick="setAba('fin','vale')">Vale</button><button type="button" class="seg-i" role="tab" data-aba-b="analise" onclick="setAba('fin','analise')">Análise</button></div>
   <div class="fin-summary">
     <div class="fin-col">
       <div class="fin-col-lbl">Recebido</div>
@@ -2558,6 +2847,7 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
     </div>
   </div>
   <div class="fin-abre" id="f-abre" hidden></div>
+  <button class="link-btn fin-ajuste" id="f-ajuste-btn" onclick="abrirAjusteSaldo()"></button>
 
   <div class="lemb" id="f-lembretes" style="display:none"></div>
   <div class="lemb bad" id="f-falta" style="display:none" role="button" tabindex="0"></div>
@@ -2580,7 +2870,7 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
         <div class="dlg">
           <span><i class="fdot y"></i>A pagar</span>
           <span><i class="fdot g"></i>Pago</span>
-          <span><i class="fdot r"></i>Previsão: saldo pode faltar</span>
+          <span><i class="fdot r"></i>Saldo pode faltar</span>
         </div>
         <div class="hint">Toque em um dia para ver os lançamentos, informar as horas trabalhadas e comparar os gastos com o valor do seu dia.</div>
         <button class="btn bg fc-exp" id="fc-exp" onclick="exportarMes()"></button>
@@ -2588,20 +2878,9 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
       </div>
 
       <div class="card" id="f-hora-card">
-        <div class="sh"><span class="sh-title" id="f-hora-t">Valor da hora</span><span class="sh-action" onclick="openHorasSheet()">Ajustar hora</span></div>
+        <div class="sh"><span class="sh-title" id="f-hora-t">Quanto vale sua hora</span><span class="sh-action" onclick="openHorasSheet()">Ajustar hora</span></div>
         <div class="hora-val"><b id="f-hora-val">—</b><small id="f-hora-sub"></small></div>
         <div class="hora-tot" id="f-hora-tot"></div>
-      </div>
-
-      <div class="card">
-        <div class="sh"><span class="sh-title" id="f-prev-t">Previsão</span></div>
-        <div class="prev-grid">
-          <div class="prev-c"><span>Saldo agora</span><b id="f-prev-atual">R$ 0</b></div>
-          <div class="prev-c"><span>A receber</span><b id="f-prev-receber" style="color:var(--g)">R$ 0</b></div>
-          <div class="prev-c"><span>A pagar</span><b id="f-prev-fixos" style="color:var(--r)">R$ 0</b></div>
-          <div class="prev-c tot"><span>Previsto</span><b id="f-prev-saldo">R$ 0</b></div>
-        </div>
-        <div class="hint">Previsto = saldo agora (com o que sobrou dos meses anteriores) + receitas a receber no mês − contas do mês e atrasadas (fixas e variáveis).</div>
       </div>
 
       <div class="card">
@@ -2610,16 +2889,16 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
       </div>
 
       <div class="card" id="f-va-card">
-        <div class="sh"><span class="sh-title" id="f-va-t">Vale alimentação</span></div>
+        <div class="sh"><span class="sh-title" id="f-va-t">Vale-alimentação</span></div>
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px">
-          <div class="radar-pill"><b id="va-saldo" style="color:var(--c);font-size:14px">R$ 0</b><span>Saldo VA</span></div>
-          <div class="radar-pill"><b id="va-gasto-mes" style="color:var(--r);font-size:14px">R$ 0</b><span>Gasto mês</span></div>
-          <div class="radar-pill"><b id="va-conv-mes" style="color:var(--g);font-size:14px">R$ 0</b><span>Virou renda</span></div>
+          <div class="radar-pill"><b id="va-saldo" style="color:var(--c);font-size:14px">R$ 0</b><span>Saldo</span></div>
+          <div class="radar-pill"><b id="va-gasto-mes" style="color:var(--r);font-size:14px">R$ 0</b><span>Gasto no mês</span></div>
+          <div class="radar-pill"><b id="va-conv-mes" style="color:var(--g);font-size:14px">R$ 0</b><span>Usado como dinheiro</span></div>
         </div>
         <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap">
           <button class="btn bg bs" style="flex:1;min-width:112px" onclick="openSheet('va-rec-ol')">Recarga</button>
-          <button class="btn bg bs" style="flex:1;min-width:112px" onclick="openSheet('va-gasto-ol')">Gasto VA</button>
-          <button class="btn bp bs" style="flex:1;min-width:150px" onclick="openSheet('va-conv-ol')">Converter em receita</button>
+          <button class="btn bg bs" style="flex:1;min-width:112px" onclick="openSheet('va-gasto-ol')">Gasto</button>
+          <button class="btn bp bs" style="flex:1;min-width:150px" onclick="openSheet('va-conv-ol')">Usar como dinheiro</button>
         </div>
         <div id="f-va-list"></div>
       </div>
@@ -2640,27 +2919,21 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
 
       <div class="card">
         <div class="sh">
-          <span class="sh-title" id="f-rec-t">Receitas</span>
-          <span class="sh-action" onclick="openRecSheet(null)">Nova</span>
+          <span class="sh-title" id="f-rec-t">Entradas</span>
+          <span class="sh-action" onclick="openRecSheet(null)">Nova entrada</span>
         </div>
         <div id="f-rec-list"></div>
+        <div class="hint">Marque a caixinha quando o dinheiro cair. Toque no nome para editar ou apagar.</div>
       </div>
 
-      <div class="card">
+      <div class="card" id="f-contas-card">
         <div class="sh">
-          <span class="sh-title" id="f-fix-t">Gastos fixos</span>
-          <span class="sh-action" onclick="openFixoSheet(null)">Novo</span>
+          <span class="sh-title" id="f-contas-t">Contas</span>
+          <span class="sh-action" onclick="openVarSheet(null,fcSel||today(),false)">Nova conta</span>
         </div>
-        <div id="f-fix-list"></div>
-        <div class="hint">Marque cada conta quando pagar. Toque no nome para editar.</div>
-      </div>
-
-      <div class="card">
-        <div class="sh">
-          <span class="sh-title" id="f-var-t">Gastos variáveis</span>
-          <span class="sh-action" onclick="openVarSheet(null,today(),true)">Adicionar</span>
-        </div>
-        <div id="f-var-list"></div>
+        <div id="f-contas-list"></div>
+        <button class="link-btn" id="f-contas-fixo" onclick="openFixoSheet(null)"></button>
+        <div class="hint">Marque a caixinha quando pagar. Toque no nome para editar ou apagar.</div>
       </div>
     </div>
   </div>
@@ -2670,13 +2943,14 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
 </div></div>
 
 <!-- ═══════════════════ SAUDE ═══════════════════ -->
-<div class="pg" id="page-saude"><div id="saude-react">
+<div class="pg" id="page-saude" data-aba="registrar"><div id="saude-react">
 <div class="w">
 
   <div class="ph">
     <div class="ey" id="s-ey">Corpo e movimento</div>
     <h1>Saúde</h1>
   </div>
+  <div class="seg abas" role="tablist" aria-label="Partes de Saúde"><button type="button" class="seg-i" role="tab" data-aba-b="registrar" onclick="setAba('saude','registrar')">Registrar</button><button type="button" class="seg-i" role="tab" data-aba-b="evolucao" onclick="setAba('saude','evolucao')">Evolução</button><button type="button" class="seg-i" role="tab" data-aba-b="historico" onclick="setAba('saude','historico')">Histórico</button></div>
 
   <div class="stat2">
     <div class="stat-card">
@@ -2780,13 +3054,14 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
 </div></div>
 
 <!-- ═══════════════════ PERFIL ═══════════════════ -->
-<div class="pg" id="page-perfil"><div id="perfil-react">
+<div class="pg" id="page-perfil" data-aba="progresso"><div id="perfil-react">
 <div class="w">
 
   <div class="ph">
     <div class="ey" id="p-ey">Nível e conquistas</div>
     <h1>Perfil</h1>
   </div>
+  <div class="seg abas" role="tablist" aria-label="Partes do Perfil"><button type="button" class="seg-i" role="tab" data-aba-b="progresso" onclick="setAba('perfil','progresso')">Progresso</button><button type="button" class="seg-i" role="tab" data-aba-b="conta" onclick="setAba('perfil','conta')">Conta</button><button type="button" class="seg-i" role="tab" data-aba-b="ajustes" onclick="setAba('perfil','ajustes')">Ajustes</button></div>
 
   <div class="cols">
     <div class="col">
@@ -2843,6 +3118,7 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
           <button class="btn bp" style="width:100%;gap:10px" onclick="exportData()" id="btn-exp">Fazer backup agora</button>
           <button class="btn bg" style="width:100%;gap:10px" onclick="document.getElementById('imp-file').click()" id="btn-imp">Restaurar de um backup</button>
           <input type="file" id="imp-file" accept="application/json,.json" style="display:none" onchange="importData(event)">
+          <button class="btn br-btn" style="width:100%;gap:10px" onclick="abrirZerarPerfil()" id="btn-zerar">Zerar este perfil</button>
         </div>
         <div class="divider"></div>
         <div class="install" id="p-install"></div>
@@ -2855,6 +3131,8 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
             <div class="cfg-t" style="font-size:14.5px;font-weight:600">Aparência</div>
             <div class="cfg-s" style="font-size:12px;color:var(--t2);margin-bottom:10px">A escolha fica guardada neste aparelho e vale para o celular. No computador, o Guapos usa sempre o tema Desktop.</div>
             <div id="tema-picker"><div class="tp-grid" role="radiogroup" aria-label="Aparência">
+              <div class="tp" role="radio" data-tema="apple" onclick="setTema('apple')"><span class="tp-prev apple" style="--pb:#F2F2F7;--pc:#FFFFFF;--pa:#007AFF;--pt:#6C6C70"><i></i><i></i><b></b><em></em></span><span class="tp-n">Apple claro</span><span class="tp-s">Como os apps do iPhone</span></div>
+              <div class="tp" role="radio" data-tema="apple-escuro" onclick="setTema('apple-escuro')"><span class="tp-prev apple-escuro" style="--pb:#000000;--pc:#1C1C1E;--pa:#0A84FF;--pt:#98989F"><i></i><i></i><b></b><em></em></span><span class="tp-n">Apple escuro</span><span class="tp-s">Como os apps do iPhone</span></div>
               <div class="tp" role="radio" data-tema="liquid" onclick="setTema('liquid')"><span class="tp-prev liquid" style="--pb:#D5D5DE;--pc:rgba(255,255,255,.6);--pa:#4A7CD4;--pt:#464A53"><i></i><i></i><b></b><em></em></span><span class="tp-n">Liquid Glass claro</span><span class="tp-s">Vidro translúcido</span></div>
               <div class="tp" role="radio" data-tema="liquid-escuro" onclick="setTema('liquid-escuro')"><span class="tp-prev liquid-escuro" style="--pb:linear-gradient(160deg,#2A2C33,#13171B);--pc:rgba(61,64,71,.75);--pa:#E0328A;--pt:#B9BCC3"><i></i><i></i><b></b><em></em></span><span class="tp-n">Liquid Glass escuro</span><span class="tp-s">Vidro translúcido</span></div>
               <div class="tp" role="radio" data-tema="neon" onclick="setTema('neon')"><span class="tp-prev" style="--pb:#05070B;--pc:#121722;--pa:#4ADE80;--pt:#F2F5FA;--pg:0 0 8px #4ADE80"><i></i><i></i><b></b><em></em></span><span class="tp-n">Neon verde</span><span class="tp-s">Escuro com brilho</span></div>
@@ -2886,6 +3164,10 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
             <div style="min-width:0"><div class="cfg-t">Dia do pagamento</div><div class="cfg-s">Lança a receita sozinho</div></div>
             <input type="number" id="cfg-dia-pag" min="1" max="31" inputmode="numeric" placeholder="5" oninput="saveCfg()">
           </div>
+          <label class="cfg-row cfg-check" for="cfg-sal-util">
+            <div style="min-width:0"><div class="cfg-t">Até o 5º dia útil</div><div class="cfg-s">Se você não marcar antes, o salário entra sozinho no 5º dia útil (de segunda a sexta, sem feriados)</div></div>
+            <input type="checkbox" id="cfg-sal-util" onchange="saveCfg()">
+          </label>
           <div class="divider" style="margin:0"></div>
           <div class="cfg-row">
             <div style="min-width:0"><div class="cfg-t">Vale alimentação</div><div class="cfg-s">Valor da recarga</div></div>
@@ -2924,7 +3206,7 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
   <div class="sheet"><div id="editar-habito-react" style="display:contents">
     <div class="drag"></div>
     <div class="sheet-t" id="edit-t">Novo hábito</div>
-    <div class="fgrp"><label class="flbl" for="edit-inp">Nome</label><input type="text" id="edit-inp" placeholder="Ex: Academia" maxlength="40"></div>
+    <div class="fgrp"><label class="flbl" for="edit-inp">Nome</label><input type="text" id="edit-inp" maxlength="40"></div>
     <div class="fgrp">
       <label class="flbl">Quando aparece</label>
       <div class="seg" style="margin-bottom:10px">
@@ -2997,6 +3279,34 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
   </div></div>
 </div>
 
+<div class="overlay" id="zerar-ol" onclick="closeSh(event,'zerar-ol')">
+  <div class="sheet">
+    <div class="drag"></div>
+    <div class="sheet-t">Zerar este perfil</div>
+    <div class="warn"><b>Isso apaga tudo de <span id="zerar-nome"></span></b>: hábitos e marcações, tarefas, finanças, saúde, conquistas e configurações, neste aparelho e na nuvem. O outro perfil não muda.</div>
+    <div class="fhint" style="margin-bottom:12px">Antes de apagar, o Guapos salva um backup. Se você cancelar o backup, nada é apagado. Para voltar atrás depois, use "Restaurar de um backup".</div>
+    <div class="fgrp"><label class="flbl" for="zerar-inp">Digite o nome do perfil para confirmar</label><input type="text" id="zerar-inp" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40"></div>
+    <div class="onb-err" id="zerar-err"></div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btn bg" style="flex:1" onclick="closeSh(null,'zerar-ol')">Cancelar</button>
+      <button class="btn br-btn" style="flex:1" id="zerar-ok" onclick="confirmarZerarPerfil()">Fazer backup e zerar</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="saldo-ol" onclick="closeSh(event,'saldo-ol')">
+  <div class="sheet">
+    <div class="drag"></div>
+    <div class="sheet-t">Ajustar saldo</div>
+    <div class="fhint" style="margin-bottom:12px">Digite quanto há na conta hoje, como aparece no banco. O app guarda a diferença como um ajuste de hoje e passa a partir desse valor. Nada do que já foi lançado muda.</div>
+    <div class="fgrp"><label class="flbl" for="saldo-val">Saldo no banco hoje (R$)</label><input type="number" id="saldo-val" step="0.01" inputmode="decimal" placeholder="0,00" onkeydown="if(event.key==='Enter'){event.preventDefault();salvarAjusteSaldo()}"></div>
+    <div class="fhint" id="saldo-atual"></div>
+    <div class="onb-err" id="saldo-err"></div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btn bg" style="flex:1" onclick="closeSh(null,'saldo-ol')">Cancelar</button>
+      <button class="btn bp" style="flex:1" onclick="salvarAjusteSaldo()">Salvar</button>
+    </div>
+  </div>
+</div>
 <div class="overlay" id="fpin-ol" onclick="closeSh(event,'fpin-ol')">
   <div class="sheet">
     <div class="drag"></div>
@@ -3037,7 +3347,7 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
   <div class="sheet"><div id="rec-react" style="display:contents">
     <div class="drag"></div>
     <div class="sheet-t" id="rec-t">Nova receita</div>
-    <div class="fgrp"><label class="flbl" for="rec-nome">Nome</label><input type="text" id="rec-nome" placeholder="Ex: Representante técnico" maxlength="60"></div>
+    <div class="fgrp"><label class="flbl" for="rec-nome">Nome</label><input type="text" id="rec-nome" maxlength="60"></div>
     <div class="fgrp"><label class="flbl" for="rec-val">Valor (R$)</label><input type="number" id="rec-val" step="0.01" min="0.01" inputmode="decimal" placeholder="300"></div>
     <div class="fgrp"><label class="flbl" for="rec-tipo">Tipo</label>
     <select id="rec-tipo" onchange="recTipoChange()">
@@ -3073,7 +3383,7 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
   <div class="sheet"><div id="fix-react" style="display:contents">
     <div class="drag"></div>
     <div class="sheet-t" id="fix-t">Gasto fixo</div>
-    <div class="fgrp"><label class="flbl" for="fix-nome">Descrição</label><input type="text" id="fix-nome" placeholder="Ex: Faculdade" maxlength="60"></div>
+    <div class="fgrp"><label class="flbl" for="fix-nome">Descrição</label><input type="text" id="fix-nome" maxlength="60"></div>
     <div class="fgrp"><label class="flbl" for="fix-val">Valor (R$)</label><input type="number" id="fix-val" step="0.01" min="0.01" inputmode="decimal" placeholder="500"></div>
     <div class="fgrp"><label class="flbl" for="fix-dia">Dia do vencimento</label><input type="number" id="fix-dia" min="1" max="31" inputmode="numeric" placeholder="15"></div>
     <div class="fgrp"><label class="flbl" for="fix-desde">Desde</label><input type="month" id="fix-desde">
@@ -3095,7 +3405,7 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
   <div class="sheet"><div id="var-react" style="display:contents">
     <div class="drag"></div>
     <div class="sheet-t" id="var-t">Gasto variável</div>
-    <div class="fgrp"><label class="flbl" for="var-nome">Descrição</label><input type="text" id="var-nome" placeholder="Ex: Almoço" maxlength="60"></div>
+    <div class="fgrp"><label class="flbl" for="var-nome">Descrição</label><input type="text" id="var-nome" maxlength="60"></div>
     <div class="fgrp"><label class="flbl" for="var-val">Valor (R$)</label><input type="number" id="var-val" step="0.01" min="0.01" inputmode="decimal" placeholder="35"></div>
     <div class="fgrp">
       <label class="flbl">Situação</label>
@@ -3142,7 +3452,7 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
     <div class="divider" style="margin:18px 0 14px"></div>
     <div class="hs-sec" id="hr-folga-t">Folgas</div>
     <div id="hr-folgas"></div>
-    <div class="fhint" style="margin:10px 0 10px">Informe as horas de trabalho que você deixou de fazer. Ex.: com jornada de 8 h, um dia inteiro de folga = 8 h.</div>
+    <div class="fhint" style="margin:10px 0 10px">Informe as horas de trabalho que você deixou de fazer. Com jornada de 8 h, um dia inteiro de folga conta 8 h.</div>
     <div class="hs-2">
       <div class="fgrp"><label class="flbl" for="hr-data">Data da folga</label><input type="date" id="hr-data" oninput="prevFolga()"></div>
       <div class="fgrp"><label class="flbl" for="hr-h">Horas folgadas</label><input type="number" id="hr-h" min="0.5" max="24" step="0.5" inputmode="decimal" placeholder="8" oninput="prevFolga()"></div>
@@ -3177,7 +3487,7 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
   <div class="sheet"><div id="va-rec-react" style="display:contents">
     <div class="drag"></div>
     <div class="sheet-t">Recarga do vale</div>
-    <div class="fgrp"><label class="flbl">Descrição</label><input type="text" id="va-rec-nome" placeholder="Ex: Recarga mensal"></div>
+    <div class="fgrp"><label class="flbl">Descrição</label><input type="text" id="va-rec-nome"></div>
     <div class="fgrp"><label class="flbl">Valor (R$)</label><input type="number" id="va-rec-val" step="0.01" inputmode="decimal" placeholder="600"></div>
     <div class="fgrp"><label class="flbl">Data</label><input type="date" id="va-rec-data"></div>
     <div style="display:flex;gap:8px">
@@ -3191,7 +3501,7 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
   <div class="sheet"><div id="va-gasto-react" style="display:contents">
     <div class="drag"></div>
     <div class="sheet-t">Gasto no vale</div>
-    <div class="fgrp"><label class="flbl">Descrição</label><input type="text" id="va-gasto-nome" placeholder="Ex: Compra do mês"></div>
+    <div class="fgrp"><label class="flbl">Descrição</label><input type="text" id="va-gasto-nome"></div>
     <div class="fgrp"><label class="flbl">Valor (R$)</label><input type="number" id="va-gasto-val" step="0.01" inputmode="decimal" placeholder="250"></div>
     <div class="fgrp"><label class="flbl">Data</label><input type="date" id="va-gasto-data"></div>
     <div class="fhint va-disp" style="margin:-4px 0 14px"></div>
@@ -3207,7 +3517,7 @@ html[data-theme^=liquid] .pfield input.pfinp{background:transparent}
     <div class="drag"></div>
     <div class="sheet-t">Converter VA em receita</div>
     <div style="font-size:11.5px;color:var(--t2);line-height:1.5;margin-bottom:14px">Use quando alguém usar seu vale e te passar dinheiro. O valor sai do saldo VA e entra como receita do mês.</div>
-    <div class="fgrp"><label class="flbl">Quem / motivo</label><input type="text" id="va-conv-nome" placeholder="Ex: Mercado para família"></div>
+    <div class="fgrp"><label class="flbl">Quem / motivo</label><input type="text" id="va-conv-nome"></div>
     <div class="fgrp"><label class="flbl">Valor (R$)</label><input type="number" id="va-conv-val" step="0.01" inputmode="decimal" placeholder="120"></div>
     <div class="fgrp"><label class="flbl">Data</label><input type="date" id="va-conv-data"></div>
     <div class="fhint va-disp" style="margin:-4px 0 14px"></div>
@@ -3823,21 +4133,22 @@ function primeiroMesFin(){return GuaposDominio.financas.primeiroMesFin(finCtx())
 function saldoAbertura(m,a){return GuaposDominio.financas.saldoAbertura(finCtx(),m,a)}
 function saldoMes(m=curMes(),a=curAno()){return GuaposDominio.financas.saldoMes(finCtx(),m,a)}
 
-// ── Tema: Liquid Glass claro ou escuro, Neon verde ou Neon rosa. A escolha fica guardada neste aparelho ('g_tema') ──
-// Quem tinha um tema que saiu (Claro, Escuro, Minimalista) ou nunca escolheu fica no Liquid Glass claro ou escuro.
-const TEMAS=['liquid','liquid-escuro','neon','neon-rosa'];
+// ── Tema: Apple, Liquid Glass ou Neon, cada um claro/escuro (Neon: verde ou rosa). A escolha fica neste aparelho ('g_tema') ──
+// Quem nunca escolheu fica no Apple claro ou escuro, conforme o aparelho; quem tinha um tema que saiu cai no Liquid Glass.
+const TEMAS=['apple','apple-escuro','liquid','liquid-escuro','neon','neon-rosa'];
 const TEMAS_ANTIGOS={light:'liquid',vidro:'liquid',dark:'liquid-escuro','vidro-escuro':'liquid-escuro'};
 function temaSalvo(){let t=null;try{t=localStorage.getItem('g_tema')}catch(e){}t=TEMAS_ANTIGOS[t]||t;return TEMAS.includes(t)?t:null}
-function temaAtual(){return temaSalvo()||(matchMedia('(prefers-color-scheme: dark)').matches?'liquid-escuro':'liquid')}
-// No computador (1000 px ou mais) o app usa sempre o tema Desktop, que não aparece no seletor:
-// a escolha salva (temaAtual) continua valendo no celular e volta sozinha se a janela ficar estreita
+function temaAtual(){return temaSalvo()||(matchMedia('(prefers-color-scheme: dark)').matches?'apple-escuro':'apple')}
+// No computador (1000 px ou mais) o tema Apple usa a sua versão de Mac; os outros temas usam o Desktop, que não aparece no seletor.
+// A escolha salva (temaAtual) continua valendo no celular e volta sozinha se a janela ficar estreita
 const TEMA_DESKTOP='liquid-desktop';
 const noComputador=()=>!!(window.matchMedia&&matchMedia('(min-width: 1000px)').matches);
-const temaAplicado=()=>noComputador()?TEMA_DESKTOP:temaAtual();
+const temaAplicado=()=>noComputador()&&!temaAtual().startsWith('apple')?TEMA_DESKTOP:temaAtual();
 function aplicarTema(){
   const t=temaAplicado(),salvo=temaAtual();
   document.documentElement.setAttribute('data-theme',t);
-  document.getElementById('meta-tc').setAttribute('content',t.startsWith('neon')?'#05070B':t==='liquid-escuro'?'#1B1D21':t===TEMA_DESKTOP?'#121315':'#D5D5DE');
+  document.getElementById('meta-tc').setAttribute('content',t==='apple'?'#F2F2F7':t==='apple-escuro'?'#000000':t.startsWith('neon')?'#05070B':t==='liquid-escuro'?'#1B1D21':t===TEMA_DESKTOP?'#121315':'#D5D5DE');
+  const sb=document.getElementById('meta-sb');if(sb)sb.setAttribute('content',t==='liquid'||t==='apple'?'default':'black-translucent');
   document.querySelectorAll('[data-tema]').forEach(e=>e.setAttribute('aria-checked',String(e.dataset.tema===salvo)));
   // avisa as partes em React (seletor de temas) que o tema mudou
   window.dispatchEvent(new CustomEvent('guapos:tema',{detail:t}));
@@ -4016,13 +4327,19 @@ function ensureMonthly(){
     mesesAteHoje(desdeUltimo(refs)).forEach(([m,a])=>{
       const ref=mkey(m,a);
       if(receitas.some(r=>r.origem==='auto-salario'&&r.mes===m&&r.ano===a))return;
-      receitas.push({id:'sal'+ref,nome:'Salário',valor:cfg.salario,tipo:'salario',mes:m,ano:a,data:`${ref}-${pad(Math.min(cfg.diaPag||1,dim(m,a)))}`,origem:'auto-salario',recebida:false});
+      receitas.push({id:'sal'+ref,nome:'Salário',valor:cfg.salario,tipo:'salario',mes:m,ano:a,data:GuaposDominio.financas.dataSalario({cfg},m,a),origem:'auto-salario',recebida:false});
       recMudou=true;
     });
     // o do mês atual acompanha o valor e o dia do Perfil até ser marcado como recebido
-    const m=curMes(),a=curAno(),cur=receitas.find(r=>r.origem==='auto-salario'&&r.mes===m&&r.ano===a),data=`${mkey(m,a)}-${pad(Math.min(cfg.diaPag||1,dim(m,a)))}`;
+    const m=curMes(),a=curAno(),cur=receitas.find(r=>r.origem==='auto-salario'&&r.mes===m&&r.ano===a),data=GuaposDominio.financas.dataSalario({cfg},m,a);
     if(cur&&!recebida(cur)&&(cur.valor!==cfg.salario||cur.data!==data)){cur.valor=cfg.salario;cur.data=data;recMudou=true}
   }
+  // "até o 5º dia útil": guarda o mês em que a opção foi ligada; daí em diante, o salário não marcado entra sozinho no dia
+  if(cfg.salarioUtil&&!cfg.salarioUtilDesde){cfg.salarioUtilDesde=mkey(curMes(),curAno());ss('e2_cfg',cfg)}
+  else if(!cfg.salarioUtil&&cfg.salarioUtilDesde){delete cfg.salarioUtilDesde;ss('e2_cfg',cfg)}
+  const ctxSal={cfg,hoje:td};let entrou=null;
+  receitas.forEach(r=>{if(GuaposDominio.financas.salarioEntraSozinho(ctxSal,r)){r.recebida=true;r.recebidaEm=recData(r);r.autoRecebida=true;recMudou=true;entrou=r}});
+  if(entrou)setTimeout(()=>showToast(`Salário de ${MS[entrou.mes].toLowerCase()} entrou no 5º dia útil`,'checkc',3600),400);
   (cfg.recFixas||[]).forEach(t=>{
     mesesAteHoje(t.desde).forEach(([m,a])=>{
       if(!recFixasAtivas(m,a).includes(t))return;
@@ -4068,6 +4385,29 @@ function latestWeight(){return GuaposDominio.saude.latestWeight(perf)}
 // NAVIGATION
 // ════════════════════════════════
 let curPage='dash';
+// ── Abas dentro das telas (Finanças, Saúde, Perfil) ──
+// A aba escolhida marca a tela com data-aba; o CSS mostra só os blocos dela. Fica guardada neste aparelho.
+const ABAS={fin:['resumo','contas','entradas','vale','analise'],saude:['registrar','evolucao','historico'],perfil:['progresso','conta','ajustes']};
+function setAba(pg,aba,salvar=true){
+  const lista=ABAS[pg];if(!lista)return;
+  if(!lista.includes(aba))aba=lista[0];
+  const el=document.getElementById('page-'+pg);if(!el)return;
+  const mudou=el.dataset.aba!==aba;
+  el.dataset.aba=aba;
+  el.querySelectorAll('[data-aba-b]').forEach(b=>{const on=b.dataset.abaB===aba;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1});
+  if(!salvar)return;
+  rawSet('g_aba_'+pg,aba);
+  if(mudou){buzz(5);if(window.scrollY>200)window.scrollTo(0,0)}
+  if(pg==='fin'&&aba==='analise')renderFinChart(curMes());
+}
+function aplicarAbas(){Object.keys(ABAS).forEach(pg=>setAba(pg,rawGet('g_aba_'+pg,ABAS[pg][0]),false))}
+// setas do teclado andam entre as abas, como numa barra de abas do sistema
+document.addEventListener('keydown',e=>{
+  const b=e.target&&e.target.closest&&e.target.closest('[data-aba-b]');if(!b||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  const bs=[...b.parentElement.querySelectorAll('[data-aba-b]')],i=bs.indexOf(b);
+  const n=e.key==='Home'?0:e.key==='End'?bs.length-1:(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length;
+  e.preventDefault();bs[n].click();bs[n].focus();
+});
 function go(id){
   if(!PID)return; // nada para mostrar antes de escolher o perfil
   const changed=curPage!==id;
@@ -4081,6 +4421,7 @@ function go(id){
   // no computador a tela vai para o endereço (#fin): Voltar e Avançar do navegador funcionam e recarregar mantém a tela
   if(noComputador()&&location.hash!=='#'+id)history[location.hash&&changed?'pushState':'replaceState'](null,'','#'+id);
   renderSide();
+  aplicarAbas();
   if(changed&&id==='tasks')taskDay=today();
   if(id==='dash')renderDash();
   else if(id==='habits')renderHabits();
@@ -4213,7 +4554,7 @@ function renderDashLegado(){
   setIco('d-k2','trend','Este mês');
   setIco('d-k3','wallet','Saldo');
   setIco('d-k4','scale','Peso');
-  setIco('d-radar-t','radar','Radar geral');
+  setIco('d-radar-t','activity','Seu mês');
   setIco('d-ent-t','card','Entradas do mês');
   setIco('d-top-t','award','Top hábitos do mês');
   setIco('d-prox-t','clipboard','Próxima conta');
@@ -4229,7 +4570,7 @@ function renderDashLegado(){
   document.getElementById('d-saldo-lbl').textContent=fl?'Finanças bloqueadas':sal>=0?'saldo atual':'saldo negativo';
 
   const lw=latestWeight();
-  document.getElementById('d-peso').textContent=lw!==null?lw:'—';
+  document.getElementById('d-peso').textContent=lw!==null?String(lw).replace('.',','):'—';
 
   const q=QUOTES[now.getDate()%QUOTES.length];
   document.getElementById('d-banner-ico').innerHTML=ic(q.i);
@@ -4281,7 +4622,7 @@ function diasPara(dia){
 function renderEntradas(){
   const box=document.getElementById('d-entradas');if(!box)return;
   const rows=[];
-  if(cfg.salario>0)rows.push({i:'case',n:'Salário',s:'Dia '+cfg.diaPag+' · '+diasPara(cfg.diaPag),v:cfg.salario,c:'var(--g)'});
+  if(cfg.salario>0){const dia=cfg.salarioUtil?+GuaposDominio.financas.dataSalario({cfg},curMes(),curAno()).slice(8):cfg.diaPag;rows.push({i:'case',n:'Salário',s:(cfg.salarioUtil?'Até o 5º dia útil':'Dia '+cfg.diaPag)+' · '+diasPara(dia),v:cfg.salario,c:'var(--g)'})}
   if(cfg.va>0)rows.push({i:'card',n:'Vale alimentação',s:'Dia '+cfg.diaVA+' · '+diasPara(cfg.diaVA),v:cfg.va,c:'var(--c)'});
   const extras=receitasMes().filter(r=>r.origem!=='auto-salario').reduce((a,r)=>a+parseFloat(r.valor||0),0);
   if(extras>0)rows.push({i:'star',n:'Renda extra lançada',s:'Trabalhos e conversões do mês',v:extras,c:'var(--y)'});
@@ -4318,11 +4659,10 @@ function drawRadarFallback(ctx,scores){
   scores.forEach((s,i)=>{const a=-Math.PI/2+i*step,rr=r*s.v/100;ctx.beginPath();ctx.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,4,0,Math.PI*2);ctx.fillStyle=corDe(s.c);ctx.fill();ctx.strokeStyle=tok('--s1');ctx.lineWidth=2;ctx.stroke()});
 }
 function renderRadar(){
-  if(!document.getElementById('radarChart'))return;
+  if(!document.getElementById('d-radar-meta'))return;
   const scores=calcRadarScores();
-  const overall=clampScore(scores.reduce((acc,s)=>acc+s.v,0)/scores.length);
-  document.getElementById('d-radar-overall').textContent=overall+' OVR';
-  document.getElementById('d-radar-meta').innerHTML=scores.map(s=>`<div class="radar-pill"><b style="color:${s.c}">${s.v}</b><span>${s.l}</span></div>`).join('');
+  // "Seu mês": uma barra curta por área, sem nota geral
+  document.getElementById('d-radar-meta').innerHTML=scores.map(s=>`<div class="mes-b"><span>${s.l}</span><i><b style="width:${s.v}%;background:${s.c}"></b></i><em>${s.v}</em></div>`).join('');
   document.getElementById('d-radar-rules').innerHTML=scores.map(s=>`<div class="radar-rule"><i style="background:${s.c}"></i><span>${s.rule}</span></div>`).join('');
   const rb=document.getElementById('d-radar-toggle');
   const open=document.getElementById('d-radar-rules').style.display!=='none';
@@ -4850,7 +5190,7 @@ function taskHTML(t,showDate,drag){
   if(n)meta.push(`<span>${nd}/${n} subtarefas</span><span class="tk-mini"><span style="width:${Math.round(nd/n*100)}%"></span></span>`);
   const subs=open?`<div class="tk-subs">${t.subs.map(s=>`
       <div class="tk-sub" data-tid="${t.id}"><div class="hck${s.done?' on':''}" data-sid="${s.id}" onclick="tkSub('${t.id}','${s.id}')" role="checkbox" aria-checked="${!!s.done}"></div><div class="tk-sn${s.done?' done':''}" onclick="tkSub('${t.id}','${s.id}')">${esc(s.name)}</div><button class="tk-sx" onclick="tkDelSub('${t.id}','${s.id}')" aria-label="Remover subtarefa">${ic('x')}</button></div>`).join('')}
-      <div class="tk-sadd"><input type="text" id="tsi-${t.id}" placeholder="${n?'Outra subtarefa':'Primeira subtarefa, ex: Painel'}" maxlength="60" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();tkAddSub('${t.id}')}"><button class="ibtn" onclick="tkAddSub('${t.id}')" aria-label="Adicionar subtarefa">${ic('plus')}</button></div>
+      <div class="tk-sadd"><input type="text" id="tsi-${t.id}" placeholder="${n?'Outra subtarefa':'Primeira subtarefa'}" maxlength="60" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();tkAddSub('${t.id}')}"><button class="ibtn" onclick="tkAddSub('${t.id}')" aria-label="Adicionar subtarefa">${ic('plus')}</button></div>
     </div>`:'';
   return `<div class="tk${done?' done':''}${open?' open':''}" data-id="${t.id}">
     <div class="tk-row">${drag?`<div class="tk-grip" onpointerdown="startDrag(event)" aria-label="Arrastar para reordenar">${ic('grip')}</div>`:''}${ck}
@@ -5165,6 +5505,26 @@ function createFinPin(){
   ['fpin-1','fpin-2'].forEach(id=>{document.getElementById(id).value=''});
   closeSh(null,'fpin-ol');buzz(14);renderFin();showToast('Senha criada','lock');
 }
+// "Ajustar saldo": o valor digitado vira o saldo de hoje; a diferença fica guardada como um ajuste no dia
+function abrirAjusteSaldo(){
+  if(finLocked())return;
+  const el=document.getElementById('saldo-val');el.value='';
+  document.getElementById('saldo-err').textContent='';
+  document.getElementById('saldo-atual').textContent='Saldo no app agora: '+brlC(saldoMes())+'.';
+  openSheet('saldo-ol');
+  setTimeout(()=>el.focus(),150);
+}
+function salvarAjusteSaldo(){
+  const txt=String(document.getElementById('saldo-val').value).trim().replace(',','.'),err=document.getElementById('saldo-err');
+  const v=parseFloat(txt);
+  if(!txt||!isFinite(v)){err.textContent='Digite o valor que está no banco.';return}
+  const aj=GuaposDominio.financas.ajusteParaSaldo(finCtx(),v,uid('aj'));
+  closeSh(null,'saldo-ol');
+  if(!aj){showToast('O saldo já bate com o banco','checkc');return}
+  cfg.ajustesSaldo=[...(Array.isArray(cfg.ajustesSaldo)?cfg.ajustesSaldo:[]),aj];
+  ss('e2_cfg',cfg);buzz(10);finRefresh();
+  showToast('Saldo ajustado para '+brlC(Math.round(v*100)/100),'checkc');
+}
 function unlockFin(){
   const el=document.getElementById('f-pass'),err=document.getElementById('f-pass-err'),now=Date.now();
   if(now<finWaitUntil){err.textContent=`Muitas tentativas. Aguarde ${Math.ceil((finWaitUntil-now)/1000)}s.`;return}
@@ -5254,9 +5614,9 @@ function projecao(ate){return GuaposDominio.financas.projecao(finCtx(),ate)}
 // ════════════════════════════════
 let fcM=curMes(),fcY=curAno(),fcSel=null,catFiltro='total';
 const brl=v=>(v<0?'−':'')+fmtShort(Math.abs(v));
-const brlC=v=>(v<0?'−':'')+fmtBRL(Math.abs(v)); // com centavos (Previsão)
-// Valores grandes com centavos podem não caber na largura do celular: diminui a fonte só o necessário
-const PREV_IDS=['f-prev-atual','f-prev-receber','f-prev-fixos','f-prev-saldo'];
+const brlC=v=>(v<0?'−':'')+fmtBRL(Math.abs(v)); // com centavos
+// Valores grandes podem não caber na largura do celular: diminui a fonte só o necessário
+const CABER_IDS=['f-rec','f-desp','f-saldo'];
 function caberTexto(ids){
   ids.forEach(id=>{
     const el=document.getElementById(id);if(!el)return;
@@ -5265,8 +5625,8 @@ function caberTexto(ids){
   });
 }
 // a fonte do título chega depois e muda a largura do texto; a tela também pode mudar de largura
-if(document.fonts)document.fonts.ready.then(()=>{if(curPage==='fin')caberTexto(PREV_IDS)});
-window.addEventListener('resize',()=>{if(curPage==='fin')caberTexto(PREV_IDS)});
+if(document.fonts)document.fonts.ready.then(()=>{if(curPage==='fin')caberTexto(CABER_IDS)});
+window.addEventListener('resize',()=>{if(curPage==='fin')caberTexto(CABER_IDS)});
 function fcShift(n){fcM+=n;if(fcM<0){fcM=11;fcY--}if(fcM>11){fcM=0;fcY++}buzz(5);renderFin()}
 function finRefresh(){
   if(curPage==='dash')renderDash();else if(curPage==='fin')renderFin();
@@ -5276,7 +5636,7 @@ function renderFin(){
   if(window.__financasReact){
     window.dispatchEvent(new Event('guapos:financas'));
     if(finLocked())return;
-    caberTexto(PREV_IDS);
+    caberTexto(CABER_IDS);
     renderFalta(document.getElementById('f-falta'),false);
     renderLembretes(document.getElementById('f-lembretes'),false);
     renderOrcAlerta(document.getElementById('f-orc-alerta'));
@@ -5288,14 +5648,14 @@ function renderFin(){
 function renderFinLegado(){
   setIco('f-ey','wallet','Controle financeiro');
   if(!renderFinLock())return;
-  setIco('f-va-t','card','Vale alimentação');
-  setIco('f-prev-t','trend','Previsão');
+  setIco('f-va-t','card','Vale-alimentação');
+  setIco('f-ajuste-btn','edit','Ajustar saldo');
   setIco('f-evo-t','activity','Evolução do saldo');
-  setIco('f-rec-t','dollar','Receitas');
-  setIco('f-fix-t','clipboard','Gastos fixos');
-  setIco('f-var-t','file','Gastos variáveis');
+  setIco('f-rec-t','dollar','Entradas');
+  setIco('f-contas-t','clipboard','Contas');
+  setIco('f-contas-fixo','repeat','Nova conta que se repete todo mês');
   setIco('f-cal-t','calendar','Calendário financeiro');
-  setIco('f-hora-t','clock','Valor da hora');
+  setIco('f-hora-t','clock','Quanto vale sua hora');
   setIco('f-cat-t','grid','Para onde vai o dinheiro');
 
   const m=curMes(),a=curAno(),R=finResumo(m,a),hVal=valorHora(m,a);
@@ -5304,19 +5664,10 @@ function renderFinLegado(){
   const salEl=document.getElementById('f-saldo');
   salEl.textContent=brl(R.agora);
   salEl.style.color=R.agora>=0?'var(--g)':'var(--r)';
-  // de onde vem o saldo: o que sobrou (ou faltou) no fim do mês anterior
-  const abreEl=document.getElementById('f-abre');
-  abreEl.hidden=!R.abertura;
-  // no primeiro mês com movimento a abertura é só o saldo inicial do Perfil; depois, a sobra do mês anterior
-  const iniFin=primeiroMesFin(),primeiroMes=!iniFin||iniFin>=mkey(m,a);
-  if(R.abertura)abreEl.textContent=primeiroMes?`Saldo agora inclui o saldo inicial de ${brlC(R.abertura)}, informado no Perfil.`:`Saldo agora inclui ${brlC(Math.abs(R.abertura))} que ${R.abertura>0?'sobraram':'faltaram'} no fim de ${MS[(m+11)%12].toLowerCase()}.`;
-
-  document.getElementById('f-prev-atual').textContent=brlC(R.agora);
-  document.getElementById('f-prev-receber').textContent='+'+fmtBRL(R.receber);
-  document.getElementById('f-prev-fixos').textContent='−'+fmtBRL(R.pagar);
-  const prevEl=document.getElementById('f-prev-saldo');
-  prevEl.textContent=brlC(R.previsto);prevEl.style.color=R.previsto>=0?'var(--g)':'var(--r)';
-  caberTexto(PREV_IDS);
+  // de onde vem o saldo: o que sobrou (ou faltou) no fim do mês anterior e os ajustes do mês
+  const abreEl=document.getElementById('f-abre'),abre=GuaposDominio.telaFinancas.textoAbertura(finCtx());
+  abreEl.hidden=!abre;abreEl.textContent=abre||'';
+  caberTexto(CABER_IDS);
 
   renderFalta(document.getElementById('f-falta'),false);
   renderLembretes(document.getElementById('f-lembretes'),false);
@@ -5338,49 +5689,24 @@ function renderFinLegado(){
       <div class="hck${rc?' on':''}" onclick="toggleRecebida('${r.id}')" role="checkbox" aria-checked="${rc}" aria-label="Marcar ${esc(r.nome)} como recebida"></div>
       <div class="tx-info" onclick="openRecSheet('${r.id}')" style="cursor:pointer"><div class="tx-name">${esc(r.nome)}</div><div class="tx-cat">${CAT_LBL[r.tipo]||r.tipo}${r.tipo==='extra'&&+r.horas>0?' · '+fmtH(+r.horas):''} · ${quando}${auto}</div></div>
       <div class="tx-val" style="color:${rc?'var(--g)':'var(--t2)'}">${fmtBRL(r.valor)}</div>
-      <button class="tx-del" onclick="delReceita('${r.id}')" aria-label="Apagar receita">${ic('x')}</button>
     </div>`;
   };
   const recebidas=recebidasMes(m,a),futuras=aReceber();
   document.getElementById('f-rec-list').innerHTML=(recebidas.length||futuras.length)
-    ?recebidas.map(recRow).join('')+(futuras.length?secHTML('clock','A receber','+'+fmtShort(somaValor(futuras)))+futuras.map(recRow).join(''):'')
-    :'<div class="empty"><div class="eico">'+ic('dollar')+'</div>Nenhuma receita</div>';
+    ?recebidas.map(recRow).join('')+(futuras.length?secHTML('clock','Ainda vão entrar','+'+fmtShort(somaValor(futuras)))+futuras.map(recRow).join(''):'')
+    :'<div class="empty"><div class="eico">'+ic('dollar')+'</div>Nenhuma entrada</div>';
 
-  // Gastos fixos do mês atual
-  const hoje=today();
-  const fixosMes=fixos.filter(f=>fixoAtivo(f,m,a)||fixoPagoEm(f,m,a)),atraso=fixosAtrasados(m,a);
-  document.getElementById('f-fix-list').innerHTML=fixosMes.length?[...fixosMes].sort((x,y)=>isPaid(x,m,a)-isPaid(y,m,a)||(parseInt(x.dia)||1)-(parseInt(y.dia)||1)).map(f=>{
-    const pe=fixoPagoEm(f,m,a),venc=fixoVenc(f,m,a),c=catInfo(catOf(f));
-    const na=atraso.filter(x=>x.id===f.id).length;
-    const st=(pe?`Pago ${pe===venc&&f.pagos[mkey(m,a)]===true?'este mês':'em '+fmtDia(pe)}`:venc<hoje?`<span class="tx-late">Venceu dia ${parseInt(venc.slice(8))}</span>`:`Vence dia ${parseInt(venc.slice(8))} · ${diasPara(f.dia)}`)
-      +(na?` · <span class="tx-late">${na} ${na>1?'meses':'mês'} em atraso</span>`:'');
-    return `<div class="tx-row${pe?' paid':''}">
-      <div class="hck${pe?' on':''}" onclick="togglePaid('${f.id}')" role="checkbox" aria-checked="${!!pe}" aria-label="Marcar ${esc(f.nome)} como paga"></div>
-      <div class="tx-info" onclick="openFixoSheet('${f.id}')" style="cursor:pointer"><div class="tx-name">${esc(f.nome)}</div><div class="tx-cat"><span style="color:${c.c}">${c.l}</span> · ${st}</div></div>
-      <div class="tx-val" style="color:var(--r)">${fmtBRL(fixoValor(f,m,a))}</div>
-      <button class="tx-del" onclick="delFixo('${f.id}')" aria-label="Encerrar gasto fixo">${ic('x')}</button>
-    </div>`}).join(''):'<div class="empty"><div class="eico">'+ic('clipboard')+'</div>Nenhum gasto fixo</div>';
-
-  // Gastos variáveis: contas a pagar (qualquer data) e o que foi pago neste mês
-  const vRow=v=>{
-    const pg=varPago(v),c=catInfo(catOf(v));
-    let quando;
-    if(pg)quando=fmtDia(varPagoEm(v))+(v.pagoEm&&v.pagoEm!==varVenc(v)?` · venceria ${fmtDia(varVenc(v))}`:'');
-    else{const d=diasAte(varVenc(v));quando=d<0?`<span class="tx-late">Venceu ${fmtDia(varVenc(v))}</span>`:d===0?'<span class="tx-warn">Vence hoje</span>':`Vence ${fmtDia(varVenc(v))} · ${d===1?'amanhã':'em '+d+' dias'}`}
-    const hl=pg&&hVal>0?` · ${fmtHoras((+v.valor||0)/hVal)} de trabalho`:'';
-    return`<div class="tx-row${pg?'':' due'}">
-      ${pg?`<div class="tx-ico" style="background:color-mix(in srgb,${c.c} 13%,transparent);color:${c.c}">${ic(c.i)}</div>`:`<div class="hck" onclick="toggleVarPago('${v.id}')" role="checkbox" aria-checked="false" aria-label="Marcar ${esc(v.nome)} como paga"></div>`}
-      <div class="tx-info" onclick="openVarSheet('${v.id}')" style="cursor:pointer"><div class="tx-name">${esc(v.nome)}</div><div class="tx-cat"><span style="color:${c.c}">${c.l}</span> · ${quando}${hl}</div></div>
-      <div class="tx-val" style="color:${pg?'var(--r)':'var(--y)'}">${fmtBRL(v.valor)}</div>
-      <button class="tx-del" onclick="delVariavel('${v.id}')" aria-label="Apagar gasto">${ic('x')}</button>
+  // Contas: fixas e avulsas numa lista só (Atrasadas, A pagar, Pagas neste mês)
+  const g=GuaposDominio.telaFinancas.contas(finCtx());
+  const trechos=l=>l.map(x=>typeof x==='string'?esc(x):`<span class="${x.cls}">${esc(x.txt)}</span>`).join('');
+  const cRow=l=>`<div class="tx-row${l.pago?' paid':''}${l.atrasada?' late':''}" data-tipo="${l.tipo}">
+      <div class="hck${l.pago?' on':''}" onclick="${l.tipo==='fixo'?'togglePaid':'toggleVarPago'}('${l.id}')" role="checkbox" aria-checked="${l.pago}" aria-label="Marcar ${esc(l.nome)} como paga"></div>
+      <div class="tx-info" onclick="${l.tipo==='fixo'?'openFixoSheet':'openVarSheet'}('${l.id}')" style="cursor:pointer"><div class="tx-name">${esc(l.nome)}</div><div class="tx-cat"><span style="color:${l.cat.c}">${l.cat.l}</span> · ${trechos(l.detalhe)}</div></div>
+      <div class="tx-val">${l.valor}</div>
     </div>`;
-  };
-  const ini=dkey(a,m,1),fim=dkey(a,m,dim(m,a));
-  const apagar=variaveisAPagar(),pagosMes=variaveis.filter(v=>varPago(v)&&varPagoEm(v)>=ini&&varPagoEm(v)<=fim).sort((x,y)=>varPagoEm(y).localeCompare(varPagoEm(x)));
-  document.getElementById('f-var-list').innerHTML=(apagar.length||pagosMes.length)
-    ?(apagar.length?secHTML('clock','A pagar','−'+fmtShort(somaValor(apagar)))+apagar.map(vRow).join(''):'')
-     +(pagosMes.length?(apagar.length?secHTML('checkc','Pagos neste mês',fmtShort(somaValor(pagosMes))):'')+pagosMes.map(vRow).join(''):'')
-    :'<div class="empty"><div class="eico">'+ic('file')+'</div>Nenhum gasto variável</div>';
+  const grupo=(cls,titulo,x,aberto)=>x.linhas.length?`<details class="ct-grupo ${cls}"${aberto?' open':''}><summary class="ct-sum"><span>${titulo}</span><b>${x.linhas.length} · ${x.total}</b></summary>${x.linhas.map(cRow).join('')}</details>`:'';
+  document.getElementById('f-contas-list').innerHTML=g.vazio?'<div class="empty"><div class="eico">'+ic('clipboard')+'</div>Nenhuma conta neste mês</div>'
+    :grupo('ct-late','Atrasadas',g.atrasadas,g.atrasadas.linhas.length<=3)+grupo('ct-due','A pagar',g.aPagar,true)+grupo('ct-paid','Pagas neste mês',g.pagas,false);
 
   renderFinChart(m);
 }
@@ -5760,18 +6086,10 @@ function lembreteConta(tipo,id){
   if(x)baixarICS([x],'guapos-lembrete.ics');
 }
 
-// ── Saldo dia a dia (gráfico) ──
-function renderFinChart(m){
-  const a=curAno(),days=dim(m,a),labels=[],data=[];
-  const recs=receitasMes(m,a),sm=saidasMes(m,a);
-  let acc=saldoAbertura(m,a); // o mês começa com o que sobrou do anterior
-  for(let d=1;d<=days;d++){
-    const k=dkey(a,m,d);
-    labels.push(d);
-    acc+=somaValor(recs.filter(r=>recData(r)===k));
-    acc-=somaValor(sm.filter(x=>(x.pago?x.quando:x.venc)===k));
-    data.push(Math.round(acc*100)/100);
-  }
+// ── Saldo dia a dia (gráfico): os últimos 30 dias, só com o que já entrou e saiu ──
+function renderFinChart(){
+  const labels=[],data=[];
+  GuaposDominio.financas.saldoUltimosDias(finCtx(),30).forEach(d=>{labels.push(fmtDia(d.k));data.push(d.v)});
   if(finChart){finChart.destroy();finChart=null}
   const el=document.getElementById('finChart');if(!el||typeof Chart==='undefined')return;
   finChart=new Chart(el.getContext('2d'),{
@@ -6134,14 +6452,14 @@ function renderSaudeLegado(){
     .filter(([date])=>{const d=new Date(date+'T12:00:00');return d.getMonth()===curM&&d.getFullYear()===curY})
     .map(([,v])=>parseFloat(v)).filter(v=>!Number.isNaN(v));
 
-  document.getElementById('s-peso').textContent=latestW!==null?latestW:'—';
-  document.getElementById('s-km').textContent=Math.round(totalKm*10)/10;
+  document.getElementById('s-peso').textContent=latestW!==null?String(latestW).replace('.',','):'—';
+  document.getElementById('s-km').textContent=String(Math.round(totalKm*10)/10).replace('.',',');
   document.getElementById('s-pace').textContent=bestPace||'—';
   const sono=sonoList.length?Math.round(sonoList.reduce((a,b)=>a+b,0)/sonoList.length*10)/10:null;
   document.getElementById('s-sono').textContent=sono?sono+'h':'—';
 
   const meta=parseFloat(cfg.metaPeso||0);
-  document.getElementById('s-meta').textContent=meta||'—';
+  document.getElementById('s-meta').textContent=meta?String(meta).replace('.',','):'—';
   if(latestW!==null&&meta){
     const falta=latestW-meta;
     document.getElementById('s-falta').textContent=falta>0?`faltam ${falta.toFixed(1)}kg`:'meta atingida';
@@ -6233,7 +6551,7 @@ window.guaposPonte={
   backupDias:()=>backupSince(),backupTexto:()=>backupText(),financasBloqueadas:()=>finLocked(),
   salvarCfg:v=>{cfg=v;ss('e2_cfg',cfg);clearTimeout(cfgToastT);cfgToastT=setTimeout(()=>showToast(),700);ensureMonthly()},
   trocarPerfil:()=>switchProfile(),sairDaConta:()=>signOutApp(),refazerCadastro:()=>reopenOnb(),
-  fazerBackup:()=>exportData(),restaurarBackup:e=>importData(e),
+  fazerBackup:()=>exportData(),restaurarBackup:e=>importData(e),zerarPerfil:()=>abrirZerarPerfil(),aba:(pg,k)=>setAba(pg,k),
   estadoHabitos:()=>({edicao:editMode,vista:calView,mes:curMonth,ano:curCalY,dicaVista:!!cfg.tipSeen}),
   marcarHabito:id=>toggleHabit(id,today()),alternarEdicao:()=>toggleEditMode(),moverHabito:(i,d)=>moveHabit(i,d),
   novoHabito:()=>openNewHabit(),editarHabito:id=>openEditHabit(id),fecharDica:()=>hideTip(),
@@ -6252,7 +6570,7 @@ window.guaposPonte={
   pagarConta:(tipo,id,m,a)=>tipo==='fixo'?togglePaid(id,m,a):toggleVarPago(id),
   financas:{
     ctx:()=>finCtx(),estado:()=>({mes:fcM,ano:fcY,sel:fcSel,filtro:catFiltro,temSenha:!!cfg.finPin}),
-    lancarGasto:()=>openVarSheet(null,today(),true),botaoCadeado:()=>finLockBtn(),desbloquear:()=>unlockFin(),
+    lancarGasto:()=>openVarSheet(null,today(),true),ajustarSaldo:()=>abrirAjusteSaldo(),botaoCadeado:()=>finLockBtn(),desbloquear:()=>unlockFin(),
     novaConta:()=>openVarSheet(null,fcSel||today(),false),mudarMes:d=>fcShift(d),abrirDia:k=>openFinDia(k),exportarMes:()=>exportarMes(),
     ajustarHora:()=>openHorasSheet(),abrirLimites:()=>openOrcSheet(),filtrar:f=>setCatFiltro(f),
     abrirVale:id=>openSheet(id),apagarMovVale:id=>delVAMov(id),
@@ -6309,6 +6627,7 @@ function renderPerfilLegado(){
   setIco('p-bk-t','box','Dados e backup');
   document.getElementById('btn-exp').innerHTML=ic('down')+'<span>Fazer backup agora</span>';
   document.getElementById('btn-imp').innerHTML=ic('up')+'<span>Restaurar de um backup</span>';
+  document.getElementById('btn-zerar').innerHTML=ic('trash')+'<span>Zerar este perfil</span>';
   const bs0=backupSince(),bkOk=Sync.on||(bs0!==null&&bs0<7);
   document.getElementById('p-bk-status').innerHTML=ic(bkOk?'shield':'clock')+'<span>'+(Sync.on
     ?'Os dados de '+esc(profName(PID))+' ficam salvos na nuvem. O backup em arquivo é só uma cópia extra deste perfil.'
@@ -6370,6 +6689,8 @@ function renderPerfilLegado(){
   document.getElementById('cfg-saldo-ini').value=cfg.saldoInicial||'';
   document.getElementById('cfg-salario').value=cfg.salario||'';
   document.getElementById('cfg-dia-pag').value=cfg.diaPag||'';
+  document.getElementById('cfg-dia-pag').disabled=!!cfg.salarioUtil;
+  document.getElementById('cfg-sal-util').checked=!!cfg.salarioUtil;
   document.getElementById('cfg-va').value=cfg.va!=null?cfg.va:'';
   document.getElementById('cfg-dia-va').value=cfg.diaVA||'';
 }
@@ -6380,6 +6701,8 @@ function saveCfg(){
   if(isFinite(si)&&si!==0&&Math.abs(si)<=1e8)cfg.saldoInicial=Math.round(si*100)/100;else delete cfg.saldoInicial;
   cfg.salario=parseFloat(document.getElementById('cfg-salario').value)||0;
   cfg.diaPag=Math.min(31,Math.max(1,parseInt(document.getElementById('cfg-dia-pag').value)||1));
+  if(document.getElementById('cfg-sal-util').checked)cfg.salarioUtil=true;else delete cfg.salarioUtil;
+  document.getElementById('cfg-dia-pag').disabled=!!cfg.salarioUtil;
   cfg.va=parseFloat(document.getElementById('cfg-va').value)||0;
   cfg.diaVA=Math.min(31,Math.max(1,parseInt(document.getElementById('cfg-dia-va').value)||1));
   cfg.onboarded=true;
@@ -6401,7 +6724,9 @@ async function exportData(){
   const data={habits,checks,tasks,taskRules,perf,receitas,fixos,variaveis,vaMovs,cfg,horas,...(arq?{tarefasArquivo:arq}:{}),exportedAt:new Date().toISOString()};
   const slug=(profName(PID)||'perfil').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
   const name=`guapos_${slug}_backup_${today()}.json`,json=JSON.stringify(data,null,2);
-  if(await shareOrDownload(name,'application/json',json,'Backup Guapos'))markBackup(arq?null:'Backup salvo, sem as tarefas arquivadas (faltou internet)');
+  const ok=await shareOrDownload(name,'application/json',json,'Backup Guapos');
+  if(ok)markBackup(arq?null:'Backup salvo, sem as tarefas arquivadas (faltou internet)');
+  return ok;
 }
 // No celular abre a folha de compartilhar ("Salvar em Arquivos", iCloud, e-mail...); no computador baixa o arquivo.
 // preferDownload: no Safari do iPhone, baixar um .ics abre direto o "Adicionar ao Calendário".
@@ -6485,7 +6810,12 @@ function atalhoDesktop(e){
   const n=+e.key;
   if(n>=1&&n<=PAGINAS.length){e.preventDefault();go(PAGINAS[n-1]);return true}
   const k=e.key.toLowerCase();
-  if(k==='n'||k==='/'){e.preventDefault();document.getElementById('tb-inp').focus();return true}
+  if(k==='n'||k==='/'){
+    e.preventDefault();
+    // a barra de cima só existe no tema Desktop; no tema Apple vai para o campo de nova tarefa do Início
+    const tb=document.getElementById('tb-inp');
+    if(tb&&document.documentElement.dataset.theme===TEMA_DESKTOP)tb.focus();else{go('dash');const d=document.getElementById('d-t-inp');if(d)d.focus()}
+    return true}
   if(k==='g'){e.preventDefault();gastoTopo();return true}
   return false;
 }
@@ -6500,6 +6830,40 @@ function renderSide(){
     (Sync.on?'':`<div style="margin-top:8px">${backupText()}.</div><button class="btn ${ok?'bg':'bp'}" onclick="exportData()">${ic('down')}<span>Fazer backup</span></button>`);
   renderSyncStatus();
   renderTopo();
+}
+// ── Zerar o perfil aberto ──
+// Apaga hábitos, tarefas, finanças, saúde e configurações do perfil em uso, neste aparelho e na nuvem.
+// Grava os dados vazios (em vez de apagar os documentos) para os outros aparelhos também zerarem, e não mandarem
+// de volta a cópia antiga. Antes salva um backup: se o backup não for salvo, nada é apagado. O outro perfil não muda.
+function abrirZerarPerfil(){
+  if(finLocked()){showToast('Desbloqueie Finanças antes de zerar o perfil','lock',3200);return}
+  document.getElementById('zerar-nome').textContent=profName(PID);
+  document.getElementById('zerar-inp').value='';
+  document.getElementById('zerar-err').textContent='';
+  openSheet('zerar-ol');
+}
+async function confirmarZerarPerfil(){
+  const nome=String(profName(PID)||'').trim(),err=document.getElementById('zerar-err'),btn=document.getElementById('zerar-ok');
+  if(String(document.getElementById('zerar-inp').value).trim().toLowerCase()!==nome.toLowerCase()){err.textContent=`Digite ${nome} para confirmar.`;return}
+  if(btn.disabled)return;
+  btn.disabled=true;err.textContent='';
+  try{
+    if(!await exportData()){err.textContent='O backup não foi salvo, então nada foi apagado.';return}
+    zerarPerfil();
+  }catch(e){console.warn('zerar',e);err.textContent='Não deu para zerar agora. Nada foi apagado.'}
+  finally{btn.disabled=false}
+}
+function zerarPerfil(){
+  const pid=PID;
+  const vazio={habits:[],checks:{},tasks:[],taskRules:[],perf:{},receitas:[],fixos:[],variaveis:[],vaMovs:[],cfg:{},horas:{folgas:[],dias:{},ajustes:[]}};
+  DATA_KEYS.forEach(k=>{STATE[k].s(vazio[k]);ss('e2_'+k,STATE[k].g())});
+  Sync.flush();
+  finUnlocked=false;finTries=0;arqCache=null;
+  rawSet(`g_${pid}_arquivo`,{});
+  if(Sync.on&&Sync.uid)Sync.arquivo(pid).get().then(qs=>Promise.all(qs.docs.map(d=>d.ref.delete()))).catch(e=>console.warn('arquivo',e));
+  closeSh(null,'zerar-ol');
+  showToast('Perfil zerado','checkc');
+  openOnb();
 }
 function importData(e){
   const file=e.target.files[0];if(!file)return;
