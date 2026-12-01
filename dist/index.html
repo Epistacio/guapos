@@ -3674,7 +3674,10 @@ const CAT_LBL={alimentacao:'Alimentação',transporte:'Transporte',lazer:'Lazer'
 // As chaves antigas e2_* (de antes dos perfis) ficam intactas e podem ser levadas para um perfil.
 const DATA_KEYS=['habits','checks','tasks','taskRules','perf','receitas','fixos','variaveis','vaMovs','cfg','horas'];
 let PID=null; // perfil em uso
-const storeKey=k=>k.startsWith('e2_')&&PID?`g_${PID}_${k.slice(3)}`:k;
+// Com a nuvem ligada, a cópia local de cada perfil também leva o id da conta: um e-mail nunca vê nem envia
+// para a nuvem o que outro e-mail deixou neste aparelho. Sem nuvem, fica como antes (g_<perfil>_<dado>).
+const chaveLocal=(pid,k)=>typeof Sync!=='undefined'&&Sync.on&&Sync.uid?`g_${Sync.uid}_${pid}_${k}`:`g_${pid}_${k}`;
+const storeKey=k=>k.startsWith('e2_')&&PID?chaveLocal(PID,k.slice(3)):k;
 const rawGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}};
 const rawSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const ls=(k,d)=>rawGet(storeKey(k),d);
@@ -3813,7 +3816,7 @@ const Sync={
           if(ch.type==='removed'||!DATA_KEYS.includes(key)||this.pending[key])return;
           const json=ch.doc.data().json;
           if(typeof json!=='string'||json===JSON.stringify(STATE[key].g()))return;
-          try{const v=JSON.parse(json);STATE[key].s(v);rawSet(`g_${pid}_${key}`,v);changed=true}catch(e){}
+          try{const v=JSON.parse(json);STATE[key].s(v);rawSet(chaveLocal(pid,key),v);changed=true}catch(e){}
         });
         if(!qs.metadata.fromCache&&!uploaded){
           uploaded=true;
@@ -3964,8 +3967,14 @@ async function forgotPass(){
 }
 async function signOutApp(){
   Sync.flush();Sync.stop();PID=null;
+  // os dados continuam na nuvem: a cópia desta conta sai do aparelho, para a próxima pessoa não herdar nada
+  if(Sync.on&&Sync.uid)limparCopiaLocal(Sync.uid);
   if(Sync.unsubAcc){Sync.unsubAcc();Sync.unsubAcc=null}
   if(Sync.on){await Sync.auth.signOut()}else showGate('picker');
+}
+
+function limparCopiaLocal(uid){
+  try{Object.keys(localStorage).filter(k=>k.startsWith('g_'+uid+'_')||k==='g_perfis_'+uid).forEach(k=>localStorage.removeItem(k))}catch(e){}
 }
 
 // ── Nomes dos perfis ──
@@ -3996,7 +4005,7 @@ async function migrateLegacy(pid){
   if(pid){
     DATA_KEYS.forEach(k=>{
       const v=rawGet('e2_'+k,null);if(v===null)return;
-      rawSet(`g_${pid}_${k}`,v);
+      rawSet(chaveLocal(pid,k),v);
       if(Sync.on&&Sync.uid)Sync.write(pid,k,v);
     });
     showToast('Dados levados para '+profName(pid),'checkc');
@@ -5087,12 +5096,12 @@ async function arqGravar(pid,grupos){
     })),15000);
     return;
   }
-  const a=rawGet(`g_${pid}_arquivo`,{});
+  const a=rawGet(chaveLocal(pid,'arquivo'),{});
   Object.entries(grupos).forEach(([s,ts])=>{a[s]={...(a[s]||{}),...ts}});
-  rawSet(`g_${pid}_arquivo`,a);
+  rawSet(chaveLocal(pid,'arquivo'),a);
 }
 async function arqLer(pid){
-  if(!Sync.on)return rawGet(`g_${pid}_arquivo`,{});
+  if(!Sync.on)return rawGet(chaveLocal(pid,'arquivo'),{});
   const qs=await withTimeout(Sync.arquivo(pid).get({source:'server'}),10000),a={};
   qs.docs.forEach(d=>{
     const s=d.id.replace(/^tarefas-/,''),t=d.data().t||{};a[s]={};
@@ -6720,7 +6729,7 @@ const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platfor
 const isStandalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 async function exportData(){
   // tarefas arquivadas: na nuvem vêm da leitura feita ao abrir o Perfil; sem ela (sem internet), o backup sai sem o arquivo
-  const arq=Sync.on?(arqCache&&arqCache.pid===PID?arqCache.a:null):rawGet(`g_${PID}_arquivo`,{});
+  const arq=Sync.on?(arqCache&&arqCache.pid===PID?arqCache.a:null):rawGet(chaveLocal(PID,'arquivo'),{});
   const data={habits,checks,tasks,taskRules,perf,receitas,fixos,variaveis,vaMovs,cfg,horas,...(arq?{tarefasArquivo:arq}:{}),exportedAt:new Date().toISOString()};
   const slug=(profName(PID)||'perfil').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
   const name=`guapos_${slug}_backup_${today()}.json`,json=JSON.stringify(data,null,2);
@@ -6859,7 +6868,7 @@ function zerarPerfil(){
   DATA_KEYS.forEach(k=>{STATE[k].s(vazio[k]);ss('e2_'+k,STATE[k].g())});
   Sync.flush();
   finUnlocked=false;finTries=0;arqCache=null;
-  rawSet(`g_${pid}_arquivo`,{});
+  rawSet(chaveLocal(pid,'arquivo'),{});
   if(Sync.on&&Sync.uid)Sync.arquivo(pid).get().then(qs=>Promise.all(qs.docs.map(d=>d.ref.delete()))).catch(e=>console.warn('arquivo',e));
   closeSh(null,'zerar-ol');
   showToast('Perfil zerado','checkc');
